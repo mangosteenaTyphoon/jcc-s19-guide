@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金铲铲 S19 棱彩音乐盛典 · 阵容筛选器（19.2d）</title>
+<meta name="description" content="金铲铲之战 S19 棱彩音乐盛典 19.2d 阵容筛选器：按棋子或装备/武器筛选当前版本可玩的阵容，查看前四率、登顶率、登场占比与前期/中期/后期发育思路。">
+<style>
+:root{
+  --bg:#0d0a18; --bg2:#151027; --card:#1b1531; --card2:#221a3d; --line:#33295a;
+  --txt:#ece9f7; --muted:#9a92b8; --pink:#ff4fa3; --purple:#8b5cf6; --cyan:#22d3ee;
+  --gold:#fbbf24; --green:#34d399; --red:#f87171; --orange:#fb923c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 10% -10%,#3b1d6e 0%,transparent 60%),radial-gradient(900px 500px at 110% 0%,#5b1b52 0%,transparent 55%),var(--bg);color:var(--txt);min-height:100vh;line-height:1.6}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+header{padding:34px 0 10px}
+.kicker{font-size:12px;letter-spacing:2px;color:var(--pink);font-weight:700;text-transform:uppercase}
+h1{font-size:clamp(24px,4vw,38px);line-height:1.25;margin:6px 0 8px;background:linear-gradient(90deg,#fff 0%,#ff9ad0 45%,#9b7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;max-width:820px}
+.meta-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mchip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--muted)}
+.mchip b{color:var(--txt)}
+.panel{margin-top:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));border:1px solid var(--line);border-radius:16px;padding:14px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+select,input[type=text]{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px;font-size:14px;outline:none}
+select:focus,input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.2)}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.tier-btn{cursor:pointer;user-select:none;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--txt);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;transition:.15s}
+.tier-btn:hover{border-color:var(--purple)}
+.tier-btn.on{background:linear-gradient(90deg,var(--pink),var(--purple));border-color:transparent;color:#fff}
+.tier-btn.t0.on{background:linear-gradient(90deg,#f43f5e,#fb923c)}
+.tier-btn.t1.on{background:linear-gradient(90deg,#6366f1,#22d3ee)}
+.tier-btn.t2.on{background:linear-gradient(90deg,#64748b,#94a3b8)}
+.tier-btn.t3.on{background:linear-gradient(90deg,#475569,#64748b)}
+.tier-btn.trap.on{background:linear-gradient(90deg,#7f1d1d,#b91c1c)}
+.check{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+.check input{accent-color:var(--pink)}
+.btn{cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);border-radius:10px;padding:7px 14px;font-size:13px;font-weight:600}
+.btn:hover{border-color:var(--purple)}
+.btn.primary{background:linear-gradient(90deg,var(--pink),var(--purple));border-color:transparent;color:#fff}
+.count{margin:16px 0 4px;font-size:13px;color:var(--muted)}
+.count b{color:var(--txt);font-size:15px}
+.active-filter{display:inline-flex;align-items:center;gap:6px;background:rgba(255,79,163,.14);border:1px solid rgba(255,79,163,.4);color:#ffc2e2;border-radius:999px;padding:1px 10px;font-size:12px;margin-right:6px}
+.active-filter x{cursor:pointer;font-style:normal;font-weight:700;margin-left:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;margin-top:12px}
+.card{position:relative;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px 14px 12px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;display:flex;flex-direction:column;gap:10px}
+.card:hover{transform:translateY(-2px);border-color:var(--purple);box-shadow:0 12px 30px -12px rgba(139,92,246,.55)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card h3{font-size:16px;line-height:1.35;font-weight:700}
+.tier{font-size:11px;font-weight:800;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.tier.T0{background:linear-gradient(90deg,#f43f5e,#fb923c);color:#fff}
+.tier.T1{background:linear-gradient(90deg,#4f46e5,#22d3ee);color:#fff}
+.tier.T2{background:#334155;color:#e2e8f0}
+.tier.T3{background:#1e293b;color:#94a3b8}
+.tier.Trap{background:#7f1d1d;color:#fecaca}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:6px 8px;text-align:center}
+.stat .v{font-size:15px;font-weight:800}
+.stat .k{font-size:10px;color:var(--muted);letter-spacing:.5px}
+.v.good{color:var(--green)} .v.bad{color:var(--red)} .v.warn{color:var(--gold)}
+.units{display:flex;flex-wrap:wrap;gap:5px}
+.uchip{font-size:12px;padding:1px 8px;border-radius:999px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:#d9d0ff}
+.uchip.c5{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.45);color:#ffe08a}
+.uchip.c4{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.4);color:#a5f3fc}
+.uchip.c3{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.35);color:#a7f3d0}
+.card-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.pill{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line)}
+.pill.easy{color:var(--green);border-color:rgba(52,211,153,.4)}
+.pill.mid{color:var(--gold);border-color:rgba(251,191,36,.4)}
+.pill.hard{color:var(--red);border-color:rgba(248,113,113,.45)}
+.pill.cold{color:var(--cyan);border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.08)}
+.pill.hot{color:var(--orange);border-color:rgba(251,146,60,.4);background:rgba(251,146,60,.08)}
+.empty{text-align:center;padding:60px 10px;color:var(--muted)}
+.empty b{display:block;font-size:18px;color:var(--txt);margin-bottom:6px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(5,3,12,.78);backdrop-filter:blur(4px);z-index:50;display:none;padding:24px 12px;overflow-y:auto}
+.overlay.on{display:block}
+.modal{max-width:880px;margin:0 auto;background:linear-gradient(180deg,#221a3d,#17122b);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.mhead{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;background:linear-gradient(120deg,rgba(255,79,163,.14),rgba(139,92,246,.1) 60%,transparent)}
+.mhead h2{font-size:20px;line-height:1.35}
+.mhead .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mclose{cursor:pointer;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);border-radius:10px;width:34px;height:34px;font-size:18px;flex:0 0 auto}
+.mclose:hover{border-color:var(--pink)}
+.mbody{padding:18px 20px 22px;display:flex;flex-direction:column;gap:18px}
+.mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.sec h4{font-size:13px;letter-spacing:1px;color:var(--pink);margin-bottom:8px;font-weight:800}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.phase{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:12px}
+.phase .ph{font-weight:800;font-size:14px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.phase .ph i{font-style:normal;font-size:11px;color:var(--muted);font-weight:600}
+.phase.early{border-top:3px solid var(--cyan)}
+.phase.mid{border-top:3px solid var(--gold)}
+.phase.late{border-top:3px solid var(--pink)}
+.phase p{font-size:13px;color:#d7d2ea}
+.tip{margin-top:10px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:10px;padding:9px 12px;font-size:13px;color:#fecaca}
+.tip.ok{background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.3);color:#bbf7d0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td .cost{color:var(--muted);font-size:12px}
+td .star3{color:var(--gold);font-weight:700}
+.items-inline{display:flex;flex-wrap:wrap;gap:4px}
+.ichip{font-size:12px;padding:1px 8px;border-radius:6px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.3);color:#fde68a}
+.trait-chip{font-size:12px;padding:2px 9px;border-radius:999px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);color:#a5f3fc;margin:0 4px 4px 0;display:inline-block}
+.trait-chip b{color:#fff}
+.aug-list{display:flex;flex-wrap:wrap;gap:6px}
+.aug{font-size:12px;padding:2px 9px;border-radius:8px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:#ddd6fe}
+.msrc{font-size:12px;color:var(--muted)}
+footer{margin:44px 0 30px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+@media (max-width:720px){
+  .phases{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .modal{border-radius:14px}
+  .mbody{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">S19 · 棱彩音乐盛典</div>
+    <h1>金铲铲阵容筛选器</h1>
+    <p class="sub">按<b>棋子</b>或<b>装备 / 武器（含纹章）</b>筛选当前版本可玩的阵容，点开任意阵容看数据、出装、海克斯和<b>前期 / 中期 / 后期</b>发育思路。</p>
+    <div class="meta-chips">
+      <span class="mchip">当前版本 <b>19.2d</b>（12-24 更新）</span>
+      <span class="mchip">数据快照 <b>2026-12-30</b></span>
+      <span class="mchip">收录 <b>31</b> 套高分阵容</span>
+      <span class="mchip">数据源 <b>MaomiTFT 高分环境</b>（第三方，非官方）</span>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="filters">
+      <div class="field">
+        <label>🎯 按棋子筛选（阵容里包含这个弈子）</label>
+        <select id="fHero"><option value="">全部棋子</option></select>
+      </div>
+      <div class="field">
+        <label>⚔️ 按装备 / 武器筛选（含纹章）</label>
+        <select id="fItem"><option value="">全部装备 / 武器</option></select>
+      </div>
+      <div class="field">
+        <label>🔍 搜索阵容名</label>
+        <input id="fQ" type="text" placeholder="例如：国风 / 九五 / 天使 / 金克丝">
+      </div>
+      <div class="field">
+        <label>↕️ 排序</label>
+        <select id="fSort">
+          <option value="rec">综合推荐（小样本已折减）</option>
+          <option value="top4">前四率（高 → 低）</option>
+          <option value="top1">登顶率（高 → 低）</option>
+          <option value="coldt4">冷门优先（登场低 + 前四高）</option>
+          <option value="pickAsc">登场占比（低 → 高）</option>
+          <option value="sample">样本数（多 → 少）</option>
+          <option value="avgAsc">平均排名（好 → 差）</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2" id="tierRow">
+      <button class="tier-btn on" data-tier="">全部</button>
+      <button class="tier-btn t0" data-tier="T0">T0</button>
+      <button class="tier-btn t1" data-tier="T1">T1</button>
+      <button class="tier-btn t2" data-tier="T2">T2</button>
+      <button class="tier-btn t3" data-tier="T3">T3</button>
+      <button class="tier-btn trap" data-tier="Trap">Trap（避雷）</button>
+      <label class="check"><input type="checkbox" id="fCold"> 只看冷门（登场 &lt; 3%）</label>
+      <label class="check"><input type="checkbox" id="fStable"> 只看稳定吃分（前四率 ≥ 55%）</label>
+      <button class="btn" id="btnReset">清空筛选</button>
+    </div>
+  </section>
+
+  <div class="count" id="count"></div>
+  <div id="active"></div>
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <div>说明：数据为第三方站点 MaomiTFT 的 19.2d 高分环境统计快照（2026-12-30 抓取），样本会随对局持续变化。</div>
+    <div>「前四率 / 登顶率 / 登场占比」为第三方对局样本统计，非官方胜率；阵容识别口径不同站点略有差异。</div>
+    <div>数据来源：MaomiTFT 金铲铲资料库（第三方统计，非腾讯官方）· 阵容数据快照 2026-12-30。前期/中期/后期思路为按阵容结构整理的参考打法，具体解锁条件与数值请以游戏内为准。</div>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="mhead">
+      <div>
+        <h2 id="mTitle"></h2>
+        <div class="tags" id="mTags"></div>
+      </div>
+      <button class="mclose" id="mClose" aria-label="关闭">×</button>
+    </div>
+    <div class="mbody" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const COMPS = [{"slug": "rakan-garen-nidalee-d86e76b9", "name": "4编舞师·洛", "tier": "T2", "avg": "1.87", "avgNum": 1.87, "top4": "94.7%", "top4Num": 94.7, "top1": "54.9%", "top1Num": 54.9, "pick": "0.15", "pickNum": 0.15, "pop": "9", "diff": "一般", "sample": 206, "units": [{"name": "洛", "clean": "洛", "cost": "5费", "costNum": 5, "star3": false, "items": ["珠光护手", "虚空之杖", "夜之锋刃"]}, {"name": "奈德丽", "clean": "奈德丽", "cost": "5费", "costNum": 5, "star3": false, "items": []}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "石像鬼石板甲", "冕卫"]}, {"name": "永恩", "clean": "永恩", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "正义之手", "最后的轻语"]}, {"name": "亚索", "clean": "亚索", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "最后的轻语", "斯特拉克的挑战护手"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "佛耶戈", "clean": "佛耶戈", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "凯隐", "clean": "凯隐", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "编舞师", "count": 4}, {"name": "舞者", "count": 4}, {"name": "心之钢", "count": 3}, {"name": "护卫", "count": 2}, {"name": "马里亚奇", "count": 1}, {"name": "幻翎BOYS", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["四喜临门", "闪若金鳞", "扩展包++", "投资+", "升级咯！", "投资++"], "rec": 61.3}, {"slug": "smeech-jinx-shyvana-649d06cf", "name": "3离子火花·史密奇&金克丝", "tier": "T2", "avg": "3.07", "avgNum": 3.07, "top4": "77.2%", "top4Num": 77.2, "top1": "29.3%", "top1Num": 29.3, "pick": "0.18", "pickNum": 0.18, "pop": "9", "diff": "一般", "sample": 259, "units": [{"name": "史密奇", "clean": "史密奇", "cost": "5费", "costNum": 5, "star3": false, "items": ["无尽之刃", "斯特拉克的挑战护手", "夜之锋刃"]}, {"name": "努努和威朗普", "clean": "努努和威朗普", "cost": "5费", "costNum": 5, "star3": false, "items": ["秘法手套"]}, {"name": "金克丝", "clean": "金克丝", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "最后的轻语"]}, {"name": "希瓦娜", "clean": "希瓦娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "冕卫"]}, {"name": "梅尔", "clean": "梅尔", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "悠米", "clean": "悠米", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "布隆", "clean": "布隆", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "安妮", "clean": "安妮", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "卢锡安", "clean": "卢锡安", "cost": "2费", "costNum": 2, "star3": false, "items": []}], "traits": [{"name": "离子火花", "count": 3}, {"name": "音乐制作人", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "法师", "count": 2}, {"name": "安可", "count": 2}, {"name": "大触打击乐", "count": 2}, {"name": "主宰", "count": 2}, {"name": "主唱", "count": 2}, {"name": "R&B", "count": 1}, {"name": "迪斯科", "count": 1}], "augs": ["四喜临门", "闪若金鳞", "扩展包++", "夜空正被点亮", "获得28金币", "投资++"], "rec": 54.94}, {"slug": "twistedfate-yone-garen-31ecede9", "name": "4编舞师·崔斯特&永恩", "tier": "T0", "avg": "3.65", "avgNum": 3.65, "top4": "65.2%", "top4Num": 65.2, "top1": "24.9%", "top1Num": 24.9, "pick": "1.35", "pickNum": 1.35, "pop": "9", "diff": "较难", "sample": 1935, "units": [{"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "珠光护手", "虚空之杖"]}, {"name": "奈德丽", "clean": "奈德丽", "cost": "5费", "costNum": 5, "star3": false, "items": []}, {"name": "蒙多医生", "clean": "蒙多医生", "cost": "5费", "costNum": 5, "star3": false, "items": []}, {"name": "永恩", "clean": "永恩", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "正义之手", "最后的轻语"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "石像鬼石板甲", "冕卫"]}, {"name": "阿狸", "clean": "阿狸", "cost": "4费", "costNum": 4, "star3": false, "items": ["珠光护手", "蓝霸符", "朔极之矛"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "佛耶戈", "clean": "佛耶戈", "cost": "3费", "costNum": 3, "star3": false, "items": []}], "traits": [{"name": "编舞师", "count": 4}, {"name": "舞者", "count": 2}, {"name": "经纪人", "count": 2}, {"name": "护卫", "count": 2}, {"name": "心之钢", "count": 2}, {"name": "马里亚奇", "count": 1}, {"name": "探戈", "count": 1}, {"name": "唱片大亨", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["四喜临门", "扩展包++", "便携锻炉", "获得28金币", "闪若金鳞", "大百宝袋"], "rec": 63.68}, {"slug": "aphelios-gwen-shyvana-e9a7dba3", "name": "3心之钢·厄斐琉斯&格温", "tier": "T1", "avg": "3.81", "avgNum": 3.81, "top4": "62.6%", "top4Num": 62.6, "top1": "18.4%", "top1Num": 18.4, "pick": "0.26", "pickNum": 0.26, "pop": "9", "diff": "较易", "sample": 326, "units": [{"name": "厄斐琉斯", "clean": "厄斐琉斯", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "海妖之怒"]}, {"name": "格温", "clean": "格温", "cost": "5费", "costNum": 5, "star3": false, "items": ["珠光护手", "虚空之杖", "夜之锋刃"]}, {"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "最后的轻语", "珠光护手"]}, {"name": "蒙多医生", "clean": "蒙多医生", "cost": "5费", "costNum": 5, "star3": false, "items": ["薄暮法袍", "石像鬼石板甲", "振奋盔甲"]}, {"name": "努努和威朗普", "clean": "努努和威朗普", "cost": "5费", "costNum": 5, "star3": false, "items": ["秘法手套"]}, {"name": "希瓦娜", "clean": "希瓦娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "圣盾使的誓约"]}, {"name": "拉露恩", "clean": "拉露恩", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "伊莉丝", "clean": "伊莉丝", "cost": "1费", "costNum": 1, "star3": false, "items": []}, {"name": "瑟提", "clean": "瑟提", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "主唱", "count": 4}, {"name": "心之钢", "count": 3}, {"name": "离子火花", "count": 3}, {"name": "经纪人", "count": 2}, {"name": "迪斯科", "count": 1}, {"name": "灵罗吉他", "count": 1}, {"name": "探戈", "count": 1}, {"name": "唱片大亨", "count": 1}], "augs": ["闪若金鳞", "大百宝袋", "四喜临门", "获得28金币", "扩展包++", "光明圣物"], "rec": 56.25}, {"slug": "sona-smeech-leona-210d7bc3", "name": "九五·娑娜&史密奇", "tier": "T0", "avg": "3.71", "avgNum": 3.71, "top4": "59.4%", "top4Num": 59.4, "top1": "41.0%", "top1Num": 41.0, "pick": "2.63", "pickNum": 2.63, "pop": "9", "diff": "较难", "sample": 3575, "units": [{"name": "娑娜", "clean": "娑娜", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "蓝霸符", "适应性头盔"]}, {"name": "史密奇", "clean": "史密奇", "cost": "5费", "costNum": 5, "star3": false, "items": ["无尽之刃", "斯特拉克的挑战护手", "汲取剑"]}, {"name": "蒙多医生", "clean": "蒙多医生", "cost": "5费", "costNum": 5, "star3": false, "items": ["石像鬼石板甲", "狂徒铠甲", "冕卫"]}, {"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "虚空之杖", "珠光护手"]}, {"name": "芮尔", "clean": "芮尔", "cost": "5费", "costNum": 5, "star3": false, "items": ["石像鬼石板甲", "狂徒铠甲", "冕卫"]}, {"name": "努努和威朗普", "clean": "努努和威朗普", "cost": "5费", "costNum": 5, "star3": false, "items": ["秘法手套"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}], "traits": [{"name": "经纪人", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "护卫", "count": 2}, {"name": "主唱", "count": 2}, {"name": "心之钢", "count": 1}, {"name": "R&B", "count": 1}, {"name": "音乐总监", "count": 1}, {"name": "迪斯科", "count": 1}, {"name": "节奏大师", "count": 1}, {"name": "探戈", "count": 1}, {"name": "唱片大亨", "count": 1}], "augs": ["升级咯！", "投资+", "获得28金币", "扩展包++", "四喜临门", "摇钱树"], "rec": 62.25}, {"slug": "jinx-aurora-shyvana-fe99d879", "name": "7离子火花·金克丝&阿萝拉", "tier": "T0", "avg": "4.03", "avgNum": 4.03, "top4": "58.5%", "top4Num": 58.5, "top1": "15.3%", "top1Num": 15.3, "pick": "3.45", "pickNum": 3.45, "pop": "9", "diff": "较易", "sample": 4270, "units": [{"name": "格温", "clean": "格温", "cost": "5费", "costNum": 5, "star3": false, "items": ["珠光护手", "莫雷洛秘典", "虚空之杖"]}, {"name": "厄运小姐", "clean": "厄运小姐", "cost": "5费", "costNum": 5, "star3": false, "items": ["最后的轻语", "无尽之刃", "朔极之矛"]}, {"name": "金克丝", "clean": "金克丝", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "最后的轻语"]}, {"name": "阿萝拉", "clean": "阿萝拉", "cost": "4费", "costNum": 4, "star3": false, "items": ["珠光护手", "莫雷洛秘典", "朔极之矛"]}, {"name": "希瓦娜", "clean": "希瓦娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "霞", "clean": "霞", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "朔极之矛", "最后的轻语"]}, {"name": "提伯斯", "clean": "提伯斯", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "安妮", "clean": "安妮", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "伊莉丝", "clean": "伊莉丝", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "离子火花", "count": 7}, {"name": "音乐制作人", "count": 3}, {"name": "主唱", "count": 2}, {"name": "灵罗吉他", "count": 1}, {"name": "8比特音乐", "count": 1}], "augs": ["声浪高涨，心跳合拍！", "夜空正被点亮", "各绽异彩，光芒万丈", "四喜临门", "大百宝袋", "纵深 II"], "rec": 57.38}, {"slug": "baronnashor-malzahar-garen-8faa4f13", "name": "3经纪人·纳什男爵&玛尔扎哈", "tier": "T2", "avg": "3.68", "avgNum": 3.68, "top4": "57.8%", "top4Num": 57.8, "top1": "33.1%", "top1Num": 33.1, "pick": "0.19", "pickNum": 0.19, "pop": "8", "diff": "一般", "sample": 263, "units": [{"name": "纳什男爵", "clean": "纳什男爵", "cost": "5费", "costNum": 5, "star3": false, "items": ["珠光护手", "无尽之刃", "蓝霸符"]}, {"name": "蒙多医生", "clean": "蒙多医生", "cost": "5费", "costNum": 5, "star3": false, "items": ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "斯特拉克的挑战护手", "冕卫"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"]}, {"name": "阿狸", "clean": "阿狸", "cost": "4费", "costNum": 4, "star3": false, "items": ["珠光护手", "大天使之杖", "巨人捕手"]}, {"name": "拉露恩", "clean": "拉露恩", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "玛尔扎哈", "clean": "玛尔扎哈", "cost": "3费", "costNum": 3, "star3": false, "items": ["珠光护手", "大天使之杖", "莫雷洛秘典"]}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}], "traits": [{"name": "经纪人", "count": 3}, {"name": "编舞师", "count": 2}, {"name": "护卫", "count": 2}, {"name": "天才", "count": 2}, {"name": "心之钢", "count": 2}, {"name": "唱片大亨", "count": 1}, {"name": "合成器浪潮", "count": 1}, {"name": "作曲家", "count": 1}, {"name": "一只怪乐团", "count": 1}], "augs": ["四喜临门", "扩展包++", "光明圣物", "炽天使之拥", "获得28金币", "弈子配送+"], "rec": 50.78}, {"slug": "renata-seraphine-lillia-92f2f363", "name": "6护卫·烈娜塔·戈拉斯克&萨勒芬妮", "tier": "T1", "avg": "4.17", "avgNum": 4.17, "top4": "57.8%", "top4Num": 57.8, "top1": "12.4%", "top1Num": 12.4, "pick": "13.44", "pickNum": 13.44, "pop": "8", "diff": "较易", "sample": 19217, "units": [{"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "烈娜塔·戈拉斯克（推荐追3★）", "clean": "烈娜塔·戈拉斯克", "cost": "2费", "costNum": 2, "star3": true, "items": ["大天使之杖", "海克斯科技枪刃", "虚空之杖"]}, {"name": "萨勒芬妮（推荐追3★）", "clean": "萨勒芬妮", "cost": "2费", "costNum": 2, "star3": true, "items": ["莫雷洛秘典", "虚空之杖", "大天使之杖"]}, {"name": "内瑟斯（推荐追3★）", "clean": "内瑟斯", "cost": "2费", "costNum": 2, "star3": true, "items": ["泰坦的坚决", "汲取剑", "大天使之杖"]}, {"name": "贾克斯", "clean": "贾克斯", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "莉莉娅（推荐追3★）", "clean": "莉莉娅", "cost": "1费", "costNum": 1, "star3": true, "items": ["秘法手套"]}, {"name": "凯南（推荐追3★）", "clean": "凯南", "cost": "1费", "costNum": 1, "star3": true, "items": ["秘法手套"]}], "traits": [{"name": "护卫", "count": 6}, {"name": "古典乐", "count": 2}, {"name": "心之钢", "count": 1}, {"name": "超级巨星", "count": 1}], "augs": ["炽天使之拥", "冲进舞池", "便携锻炉", "飞升", "嘀嘀街区", "大百宝袋"], "rec": 51.28}, {"slug": "xayah-jinx-wukong-e9ef8aaa", "name": "4国风·霞&金克丝", "tier": "T1", "avg": "4.14", "avgNum": 4.14, "top4": "57.0%", "top4Num": 57.0, "top1": "13.1%", "top1Num": 13.1, "pick": "0.95", "pickNum": 0.95, "pop": "9", "diff": "一般", "sample": 1181, "units": [{"name": "迦娜", "clean": "迦娜", "cost": "5费", "costNum": 5, "star3": false, "items": ["莫雷洛秘典", "朔极之矛", "蓝霸符"]}, {"name": "李青", "clean": "李青", "cost": "5费", "costNum": 5, "star3": false, "items": []}, {"name": "格温", "clean": "格温", "cost": "5费", "costNum": 5, "star3": false, "items": []}, {"name": "霞", "clean": "霞", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "朔极之矛", "最后的轻语"]}, {"name": "金克丝", "clean": "金克丝", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "最后的轻语"]}, {"name": "孙悟空", "clean": "孙悟空", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "希瓦娜", "clean": "希瓦娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "拉克丝", "clean": "拉克丝", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "伊莉丝", "clean": "伊莉丝", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "国风", "count": 4}, {"name": "离子火花", "count": 5}, {"name": "音乐制作人", "count": 2}, {"name": "天才", "count": 2}, {"name": "主唱", "count": 2}, {"name": "风仙子", "count": 1}, {"name": "灵罗吉他", "count": 1}], "augs": ["我欲成仙", "四喜临门", "大百宝袋", "便携锻炉", "闪若金鳞", "专属定制"], "rec": 55.57}, {"slug": "ashe-seraphine-illaoi-48a5ee9b", "name": "3海之歌·艾希&萨勒芬妮", "tier": "T1", "avg": "4.25", "avgNum": 4.25, "top4": "55.1%", "top4Num": 55.1, "top1": "12.8%", "top1Num": 12.8, "pick": "12.89", "pickNum": 12.89, "pop": "8", "diff": "较易", "sample": 15960, "units": [{"name": "布隆", "clean": "布隆", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "巴德", "clean": "巴德", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "艾希（推荐追3★）", "clean": "艾希", "cost": "2费", "costNum": 2, "star3": true, "items": ["鬼索的狂暴之刃", "无尽之刃", "锐利之刃"]}, {"name": "萨勒芬妮（推荐追3★）", "clean": "萨勒芬妮", "cost": "2费", "costNum": 2, "star3": true, "items": ["莫雷洛秘典", "珠光护手", "虚空之杖"]}, {"name": "俄洛伊（推荐追3★）", "clean": "俄洛伊", "cost": "2费", "costNum": 2, "star3": true, "items": ["石像鬼石板甲", "圣盾使的誓约", "振奋盔甲"]}, {"name": "雷克顿（推荐追3★）", "clean": "雷克顿", "cost": "2费", "costNum": 2, "star3": true, "items": ["斯特拉克的挑战护手", "薄暮法袍", "泰坦的坚决"]}, {"name": "塔里克（推荐追3★）", "clean": "塔里克", "cost": "1费", "costNum": 1, "star3": true, "items": []}], "traits": [{"name": "海之歌", "count": 3}, {"name": "主唱", "count": 3}, {"name": "迅击鼓手", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "大触打击乐", "count": 2}, {"name": "主宰", "count": 2}, {"name": "超级巨星", "count": 1}], "augs": ["便携锻炉", "大百宝袋", "飞升", "承诺之护", "闪若金鳞", "光明圣物"], "rec": 49.04}, {"slug": "smeech-twistedfate-yorick-dd6c9d2e", "name": "3五杀乐队·史密奇&崔斯特", "tier": "T1", "avg": "4.18", "avgNum": 4.18, "top4": "54.2%", "top4Num": 54.2, "top1": "22.6%", "top1Num": 22.6, "pick": "3.88", "pickNum": 3.88, "pop": "9", "diff": "较难", "sample": 5547, "units": [{"name": "史密奇", "clean": "史密奇", "cost": "5费", "costNum": 5, "star3": false, "items": ["无尽之刃", "斯特拉克的挑战护手", "夜之锋刃"]}, {"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "珠光护手", "虚空之杖"]}, {"name": "约里克", "clean": "约里克", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "梅尔", "clean": "梅尔", "cost": "4费", "costNum": 4, "star3": false, "items": ["虚空之杖", "莫雷洛秘典", "蓝霸符"]}, {"name": "薇恩", "clean": "薇恩", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "最后的轻语"]}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "斯维因", "clean": "斯维因", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "佛耶戈", "clean": "佛耶戈", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "奥拉夫", "clean": "奥拉夫", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "摇滚恶魔", "count": 3}, {"name": "五杀乐队", "count": 3}, {"name": "花式射手", "count": 2}, {"name": "舞者", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "法师", "count": 2}, {"name": "主宰", "count": 2}, {"name": "主唱", "count": 2}, {"name": "R&B", "count": 1}, {"name": "探戈", "count": 1}], "augs": ["四喜临门", "闪若金鳞", "获得28金币", "扩展包++", "投资+", "便携锻炉"], "rec": 54.73}, {"slug": "mordekaiser-twistedfate-garen-3be0749f", "name": "7五杀乐队·莫德凯撒&崔斯特", "tier": "T2", "avg": "4.33", "avgNum": 4.33, "top4": "52.7%", "top4Num": 52.7, "top1": "14.8%", "top1Num": 14.8, "pick": "4.92", "pickNum": 4.92, "pop": "9", "diff": "较难", "sample": 7038, "units": [{"name": "莫德凯撒", "clean": "莫德凯撒", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "夜之锋刃", "水银"]}, {"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["虚空之杖", "五杀乐队纹章", "鬼索的狂暴之刃"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "石像鬼石板甲", "冕卫"]}, {"name": "约里克", "clean": "约里克", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "凯尔", "clean": "凯尔", "cost": "4费", "costNum": 4, "star3": false, "items": ["虚空之杖", "鬼索的狂暴之刃", "珠光护手"]}, {"name": "佛耶戈", "clean": "佛耶戈", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "卡尔萨斯", "clean": "卡尔萨斯", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "奥拉夫", "clean": "奥拉夫", "cost": "1费", "costNum": 1, "star3": false, "items": []}, {"name": "纳尔", "clean": "纳尔", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "五杀乐队", "count": 7}, {"name": "花式射手", "count": 2}, {"name": "编舞师", "count": 2}, {"name": "主宰", "count": 2}, {"name": "探戈", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["厨神阿福", "便携锻炉", "四喜临门", "扩展包++", "获得28金币", "盗宗逆徒"], "rec": 51.69}, {"slug": "kayle-mel-yorick-17a4fd44", "name": "3迅击鼓手·凯尔&梅尔", "tier": "T2", "avg": "4.34", "avgNum": 4.34, "top4": "52.4%", "top4Num": 52.4, "top1": "12.7%", "top1Num": 12.7, "pick": "14.74", "pickNum": 14.74, "pop": "9", "diff": "一般", "sample": 18240, "units": [{"name": "史密奇", "clean": "史密奇", "cost": "5费", "costNum": 5, "star3": false, "items": ["斯特拉克的挑战护手", "汲取剑", "夜之锋刃"]}, {"name": "凯尔", "clean": "凯尔", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "珠光护手", "巨人捕手"]}, {"name": "梅尔", "clean": "梅尔", "cost": "4费", "costNum": 4, "star3": false, "items": ["虚空之杖", "莫雷洛秘典", "朔极之矛"]}, {"name": "约里克", "clean": "约里克", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "洛克", "clean": "洛克", "cost": "4费", "costNum": 4, "star3": false, "items": ["秘法手套"]}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "斯维因", "clean": "斯维因", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "巴德", "clean": "巴德", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "奥拉夫", "clean": "奥拉夫", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "迅击鼓手", "count": 3}, {"name": "爵士乐", "count": 3}, {"name": "摇滚恶魔", "count": 3}, {"name": "五杀乐队", "count": 3}, {"name": "法师", "count": 2}, {"name": "主宰", "count": 2}, {"name": "主唱", "count": 2}, {"name": "R&B", "count": 1}], "augs": ["四喜临门", "闪若金鳞", "便携锻炉", "千刀万剐", "扩展包++", "飞升"], "rec": 45.36}, {"slug": "jinx-gwen-shyvana-6abd53b3", "name": "5离子火花·金克丝&格温", "tier": "T3", "avg": "4.51", "avgNum": 4.51, "top4": "51.8%", "top4Num": 51.8, "top1": "7.3%", "top1Num": 7.3, "pick": "0.13", "pickNum": 0.13, "pop": "9", "diff": "容易", "sample": 164, "units": [{"name": "格温", "clean": "格温", "cost": "5费", "costNum": 5, "star3": false, "items": ["珠光护手", "莫雷洛秘典", "虚空之杖"]}, {"name": "厄运小姐", "clean": "厄运小姐", "cost": "5费", "costNum": 5, "star3": false, "items": ["最后的轻语", "离子火花纹章", "红霸符"]}, {"name": "努努和威朗普", "clean": "努努和威朗普", "cost": "5费", "costNum": 5, "star3": false, "items": ["秘法手套"]}, {"name": "蒙多医生", "clean": "蒙多医生", "cost": "5费", "costNum": 5, "star3": false, "items": []}, {"name": "金克丝", "clean": "金克丝", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "最后的轻语"]}, {"name": "希瓦娜", "clean": "希瓦娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "圣盾使的誓约"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "提伯斯", "clean": "提伯斯", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "安妮", "clean": "安妮", "cost": "2费", "costNum": 2, "star3": false, "items": []}], "traits": [{"name": "离子火花", "count": 5}, {"name": "音乐制作人", "count": 2}, {"name": "经纪人", "count": 2}, {"name": "护卫", "count": 2}, {"name": "主唱", "count": 2}, {"name": "迪斯科", "count": 1}, {"name": "灵罗吉他", "count": 1}, {"name": "唱片大亨", "count": 1}, {"name": "8比特音乐", "count": 1}], "augs": ["夜空正被点亮", "声浪高涨，心跳合拍！", "四喜临门", "厨神阿福", "兰顿之兆", "扩展包++"], "rec": 45.32}, {"slug": "yone-yasuo-garen-b2135f91", "name": "4舞者·永恩&亚索", "tier": "T2", "avg": "4.70", "avgNum": 4.7, "top4": "47.9%", "top4Num": 47.9, "top1": "7.4%", "top1Num": 7.4, "pick": "15.01", "pickNum": 15.01, "pop": "9", "diff": "较难", "sample": 18575, "units": [{"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "虚空之杖", "最后的轻语"]}, {"name": "永恩", "clean": "永恩", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "正义之手", "最后的轻语"]}, {"name": "亚索", "clean": "亚索", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "正义之手", "最后的轻语"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "冕卫", "石像鬼石板甲"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["薄暮法袍", "石像鬼石板甲", "冕卫"]}, {"name": "阿狸", "clean": "阿狸", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "佛耶戈", "clean": "佛耶戈", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "凯隐", "clean": "凯隐", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "舞者", "count": 4}, {"name": "编舞师", "count": 3}, {"name": "心之钢", "count": 3}, {"name": "护卫", "count": 2}, {"name": "探戈", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["四喜临门", "便携锻炉", "光明圣物", "三相庇护", "大百宝袋", "战斗机编队 II"], "rec": 40.09}, {"slug": "zeri-smeech-drmundo-4f2f9bb3", "name": "2电子舞曲·泽丽&史密奇", "tier": "T3", "avg": "4.49", "avgNum": 4.49, "top4": "46.6%", "top4Num": 46.6, "top1": "23.3%", "top1Num": 23.3, "pick": "0.16", "pickNum": 0.16, "pop": "9", "diff": "较难", "sample": 193, "units": [{"name": "泽丽", "clean": "泽丽", "cost": "5费", "costNum": 5, "star3": false, "items": ["无尽之刃", "朔极之矛", "最后的轻语"]}, {"name": "史密奇", "clean": "史密奇", "cost": "5费", "costNum": 5, "star3": false, "items": ["斯特拉克的挑战护手", "无尽之刃", "泰坦的坚决"]}, {"name": "蒙多医生", "clean": "蒙多医生", "cost": "5费", "costNum": 5, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "蔚", "clean": "蔚", "cost": "5费", "costNum": 5, "star3": false, "items": ["斯特拉克的挑战护手", "泰坦的坚决", "汲取剑"]}, {"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "虚空之杖", "珠光护手"]}, {"name": "努努和威朗普", "clean": "努努和威朗普", "cost": "5费", "costNum": 5, "star3": false, "items": []}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "贾克斯", "clean": "贾克斯", "cost": "2费", "costNum": 2, "star3": false, "items": []}], "traits": [{"name": "迅击鼓手", "count": 2}, {"name": "经纪人", "count": 2}, {"name": "电子舞曲", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "护卫", "count": 2}, {"name": "主唱", "count": 2}, {"name": "迪斯科", "count": 1}, {"name": "探戈", "count": 1}, {"name": "唱片大亨", "count": 1}, {"name": "哥特", "count": 1}], "augs": ["扩展包++", "升级咯！", "投资+", "闪若金鳞", "生日聚会", "四喜临门"], "rec": 46.74}, {"slug": "karthus-seraphine-annie-45d1397b", "name": "6主宰·卡尔萨斯&萨勒芬妮", "tier": "T2", "avg": "4.84", "avgNum": 4.84, "top4": "44.8%", "top4Num": 44.8, "top1": "5.1%", "top1Num": 5.1, "pick": "0.56", "pickNum": 0.56, "pop": "8", "diff": "容易", "sample": 690, "units": [{"name": "约里克", "clean": "约里克", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "扎克", "clean": "扎克", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "布隆", "clean": "布隆", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "卡尔萨斯（推荐追3★）", "clean": "卡尔萨斯", "cost": "2费", "costNum": 2, "star3": true, "items": ["班克斯的魔法帽", "珠光护手", "大天使之杖"]}, {"name": "萨勒芬妮（推荐追3★）", "clean": "萨勒芬妮", "cost": "2费", "costNum": 2, "star3": true, "items": ["虚空之杖", "莫雷洛秘典", "朔极之矛"]}, {"name": "安妮（推荐追3★）", "clean": "安妮", "cost": "2费", "costNum": 2, "star3": true, "items": ["石像鬼石板甲", "狂徒铠甲", "冕卫"]}, {"name": "古拉加斯（推荐追3★）", "clean": "古拉加斯", "cost": "2费", "costNum": 2, "star3": true, "items": ["石像鬼石板甲", "斯特拉克的挑战护手", "狂徒铠甲"]}, {"name": "奥拉夫（推荐追3★）", "clean": "奥拉夫", "cost": "1费", "costNum": 1, "star3": true, "items": []}], "traits": [{"name": "主宰", "count": 6}, {"name": "五杀乐队", "count": 3}, {"name": "法师", "count": 2}, {"name": "超级巨星", "count": 1}], "augs": ["更要命的帽子", "炽天使之拥", "便携锻炉", "狂斧渐强音", "光明圣物", "法杖溢流"], "rec": 48.02}, {"slug": "seraphine-teemo-kobuko-519b0e32", "name": "5高能流行·萨勒芬妮&提莫", "tier": "T2", "avg": "4.69", "avgNum": 4.69, "top4": "44.8%", "top4Num": 44.8, "top1": "12.6%", "top1Num": 12.6, "pick": "2.63", "pickNum": 2.63, "pop": "8", "diff": "容易", "sample": 3259, "units": [{"name": "提莫", "clean": "提莫", "cost": "5费", "costNum": 5, "star3": false, "items": ["珠光护手", "朔极之矛", "班克斯的魔法帽"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "冕卫", "石像鬼石板甲"]}, {"name": "斯维因", "clean": "斯维因", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "萨勒芬妮（推荐追3★）", "clean": "萨勒芬妮", "cost": "2费", "costNum": 2, "star3": true, "items": ["虚空之杖", "莫雷洛秘典", "朔极之矛"]}, {"name": "璐璐（推荐追3★）", "clean": "璐璐", "cost": "2费", "costNum": 2, "star3": true, "items": []}, {"name": "崔丝塔娜（推荐追3★）", "clean": "崔丝塔娜", "cost": "2费", "costNum": 2, "star3": true, "items": []}, {"name": "可酷伯（推荐追3★）", "clean": "可酷伯", "cost": "1费", "costNum": 1, "star3": true, "items": ["狂徒铠甲", "振奋盔甲", "冕卫"]}, {"name": "吉格斯（推荐追3★）", "clean": "吉格斯", "cost": "1费", "costNum": 1, "star3": true, "items": []}], "traits": [{"name": "高能流行", "count": 5}, {"name": "编舞师", "count": 2}, {"name": "法师", "count": 2}, {"name": "主唱", "count": 2}, {"name": "超级巨星", "count": 1}, {"name": "气氛大王", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["刷新.exe", "便携锻炉", "大百宝袋", "能量圣杯", "专属定制", "嘀嘀街区"], "rec": 46.14}, {"slug": "lux-malzahar-annie-1a92f37c", "name": "5天才·拉克丝&玛尔扎哈", "tier": "T3", "avg": "4.88", "avgNum": 4.88, "top4": "44.6%", "top4Num": 44.6, "top1": "4.3%", "top1Num": 4.3, "pick": "0.15", "pickNum": 0.15, "pop": "7", "diff": "一般", "sample": 186, "units": [{"name": "拉露恩", "clean": "拉露恩", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "玛尔扎哈", "clean": "玛尔扎哈", "cost": "3费", "costNum": 3, "star3": false, "items": ["红霸符", "珠光护手", "巨人捕手"]}, {"name": "艾克", "clean": "艾克", "cost": "3费", "costNum": 3, "star3": false, "items": ["石像鬼石板甲", "圣盾使的誓约", "振奋盔甲"]}, {"name": "拉克丝（推荐追3★）", "clean": "拉克丝", "cost": "2费", "costNum": 2, "star3": true, "items": ["班克斯的魔法帽", "珠光护手", "巨人捕手"]}, {"name": "安妮（推荐追3★）", "clean": "安妮", "cost": "2费", "costNum": 2, "star3": true, "items": ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"]}, {"name": "古拉加斯（推荐追3★）", "clean": "古拉加斯", "cost": "2费", "costNum": 2, "star3": true, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "妮蔻", "clean": "妮蔻", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "天才", "count": 5}, {"name": "主宰", "count": 3}, {"name": "法师", "count": 2}, {"name": "心之钢", "count": 1}, {"name": "作曲家", "count": 1}], "augs": ["更要命的帽子", "炽天使之拥", "便携锻炉", "大百宝袋", "英勇福袋++", "法杖溢流"], "rec": 43.54}, {"slug": "smeech-twistedfate-garen-89d1b2ab", "name": "2电子舞曲·史密奇&崔斯特", "tier": "T3", "avg": "4.57", "avgNum": 4.57, "top4": "44.0%", "top4Num": 44.0, "top1": "21.1%", "top1Num": 21.1, "pick": "0.20", "pickNum": 0.2, "pop": "9", "diff": "较难", "sample": 266, "units": [{"name": "史密奇", "clean": "史密奇", "cost": "5费", "costNum": 5, "star3": false, "items": ["无尽之刃", "斯特拉克的挑战护手", "夜之锋刃"]}, {"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "虚空之杖", "珠光护手"]}, {"name": "蔚", "clean": "蔚", "cost": "5费", "costNum": 5, "star3": false, "items": ["斯特拉克的挑战护手", "汲取剑", "泰坦的坚决"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "斯特拉克的挑战护手", "冕卫"]}, {"name": "约里克", "clean": "约里克", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "佛耶戈", "clean": "佛耶戈", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "贾克斯", "clean": "贾克斯", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "纳尔", "clean": "纳尔", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "五杀乐队", "count": 3}, {"name": "花式射手", "count": 2}, {"name": "舞者", "count": 2}, {"name": "编舞师", "count": 2}, {"name": "电子舞曲", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "主宰", "count": 2}, {"name": "探戈", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["扩展包++", "闪若金鳞", "投资+", "升级咯！", "获得28金币", "四喜临门"], "rec": 45.55}, {"slug": "aphelios-yone-garen-fb2290f6", "name": "5心之钢·厄斐琉斯&永恩", "tier": "T2", "avg": "4.80", "avgNum": 4.8, "top4": "43.7%", "top4Num": 43.7, "top1": "14.3%", "top1Num": 14.3, "pick": "8.43", "pickNum": 8.43, "pop": "9", "diff": "难", "sample": 12048, "units": [{"name": "厄斐琉斯", "clean": "厄斐琉斯", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "海妖之怒"]}, {"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "最后的轻语", "珠光护手"]}, {"name": "蒙多医生", "clean": "蒙多医生", "cost": "5费", "costNum": 5, "star3": false, "items": []}, {"name": "永恩", "clean": "永恩", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "正义之手", "最后的轻语"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "石像鬼石板甲", "冕卫"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["薄暮法袍", "石像鬼石板甲", "振奋盔甲"]}, {"name": "拉露恩", "clean": "拉露恩", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "瑟提", "clean": "瑟提", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "心之钢", "count": 5}, {"name": "经纪人", "count": 3}, {"name": "护卫", "count": 2}, {"name": "探戈", "count": 1}, {"name": "唱片大亨", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["四喜临门", "扩展包++", "获得28金币", "闪若金鳞", "投资+", "盗宗逆徒"], "rec": 41.18}, {"slug": "mel-kayle-garen-0cc8f73b", "name": "3编舞师·梅尔&凯尔", "tier": "T3", "avg": "5.07", "avgNum": 5.07, "top4": "40.8%", "top4Num": 40.8, "top1": "10.9%", "top1Num": 10.9, "pick": "0.21", "pickNum": 0.21, "pop": "9", "diff": "难", "sample": 294, "units": [{"name": "史密奇", "clean": "史密奇", "cost": "5费", "costNum": 5, "star3": false, "items": ["斯特拉克的挑战护手", "无尽之刃", "汲取剑"]}, {"name": "洛", "clean": "洛", "cost": "5费", "costNum": 5, "star3": false, "items": ["秘法手套"]}, {"name": "梅尔", "clean": "梅尔", "cost": "4费", "costNum": 4, "star3": false, "items": ["虚空之杖", "莫雷洛秘典", "蓝霸符"]}, {"name": "凯尔", "clean": "凯尔", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "珠光护手", "虚空之杖"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "石像鬼石板甲", "冕卫"]}, {"name": "约里克", "clean": "约里克", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "斯特拉克的挑战护手", "振奋盔甲"]}, {"name": "佛耶戈", "clean": "佛耶戈", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "斯维因", "clean": "斯维因", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}], "traits": [{"name": "编舞师", "count": 3}, {"name": "五杀乐队", "count": 3}, {"name": "舞者", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "法师", "count": 2}, {"name": "主唱", "count": 2}, {"name": "R&B", "count": 1}, {"name": "幻翎BOYS", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["四喜临门", "扩展包++", "便携锻炉", "闪若金鳞", "获得28金币", "投资+"], "rec": 43.04}, {"slug": "vayne-twistedfate-zac-d74f1d6a", "name": "4花式射手·薇恩&崔斯特", "tier": "T3", "avg": "5.02", "avgNum": 5.02, "top4": "39.3%", "top4Num": 39.3, "top1": "7.6%", "top1Num": 7.6, "pick": "2.08", "pickNum": 2.08, "pop": "9", "diff": "一般", "sample": 2575, "units": [{"name": "崔斯特", "clean": "崔斯特", "cost": "5费", "costNum": 5, "star3": false, "items": ["鬼索的狂暴之刃", "珠光护手", "虚空之杖"]}, {"name": "蔚", "clean": "蔚", "cost": "5费", "costNum": 5, "star3": false, "items": ["斯特拉克的挑战护手", "汲取剑", "泰坦的坚决"]}, {"name": "薇恩", "clean": "薇恩", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "锐利之刃"]}, {"name": "扎克", "clean": "扎克", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "圣盾使的誓约"]}, {"name": "约里克", "clean": "约里克", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "薄暮法袍", "振奋盔甲"]}, {"name": "德莱文", "clean": "德莱文", "cost": "3费", "costNum": 3, "star3": false, "items": ["最后的轻语", "无尽之刃", "朔极之矛"]}, {"name": "布隆", "clean": "布隆", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "纳尔", "clean": "纳尔", "cost": "1费", "costNum": 1, "star3": false, "items": []}, {"name": "奥拉夫", "clean": "奥拉夫", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "花式射手", "count": 4}, {"name": "主宰", "count": 5}, {"name": "五杀乐队", "count": 3}, {"name": "大触打击乐", "count": 2}, {"name": "探戈", "count": 1}], "augs": ["四喜临门", "便携锻炉", "闪若金鳞", "男爵幻域", "扩展包++", "光明圣物"], "rec": 41.73}, {"slug": "jinx-mel-shyvana-8ae05850", "name": "3离子火花·金克丝&梅尔", "tier": "T3", "avg": "5.07", "avgNum": 5.07, "top4": "37.9%", "top4Num": 37.9, "top1": "6.2%", "top1Num": 6.2, "pick": "5.97", "pickNum": 5.97, "pop": "9", "diff": "难", "sample": 7389, "units": [{"name": "格温", "clean": "格温", "cost": "5费", "costNum": 5, "star3": false, "items": ["秘法手套"]}, {"name": "金克丝", "clean": "金克丝", "cost": "4费", "costNum": 4, "star3": false, "items": ["鬼索的狂暴之刃", "无尽之刃", "最后的轻语"]}, {"name": "梅尔", "clean": "梅尔", "cost": "4费", "costNum": 4, "star3": false, "items": ["莫雷洛秘典", "虚空之杖", "蓝霸符"]}, {"name": "希瓦娜", "clean": "希瓦娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "悠米", "clean": "悠米", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "布隆", "clean": "布隆", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "安妮", "clean": "安妮", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "卢锡安", "clean": "卢锡安", "cost": "2费", "costNum": 2, "star3": false, "items": []}], "traits": [{"name": "离子火花", "count": 4}, {"name": "音乐制作人", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "法师", "count": 2}, {"name": "安可", "count": 2}, {"name": "大触打击乐", "count": 2}, {"name": "主宰", "count": 2}, {"name": "主唱", "count": 2}, {"name": "R&B", "count": 1}, {"name": "灵罗吉他", "count": 1}], "augs": ["四喜临门", "声浪高涨，心跳合拍！", "扩展包++", "获得28金币", "便携锻炉", "飞升"], "rec": 36.43}, {"slug": "jhin-mel-thresh-281358ba", "name": "4古典乐·烬&梅尔", "tier": "T3", "avg": "5.13", "avgNum": 5.13, "top4": "36.7%", "top4Num": 36.7, "top1": "7.1%", "top1Num": 7.1, "pick": "0.60", "pickNum": 0.6, "pop": "9", "diff": "一般", "sample": 747, "units": [{"name": "弗拉基米尔", "clean": "弗拉基米尔", "cost": "5费", "costNum": 5, "star3": false, "items": ["蓝霸符", "珠光护手", "适应性头盔"]}, {"name": "史密奇", "clean": "史密奇", "cost": "5费", "costNum": 5, "star3": false, "items": ["斯特拉克的挑战护手", "夜之锋刃", "音乐制作人纹章"]}, {"name": "烬", "clean": "烬", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "最后的轻语", "锐利之刃"]}, {"name": "梅尔", "clean": "梅尔", "cost": "4费", "costNum": 4, "star3": false, "items": ["莫雷洛秘典", "古典乐纹章", "虚空之杖"]}, {"name": "锤石", "clean": "锤石", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "冕卫"]}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "卢锡安", "clean": "卢锡安", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "内瑟斯", "clean": "内瑟斯", "cost": "2费", "costNum": 2, "star3": false, "items": []}], "traits": [{"name": "古典乐", "count": 4}, {"name": "爵士乐", "count": 3}, {"name": "法师", "count": 2}, {"name": "护卫", "count": 2}, {"name": "安可", "count": 2}, {"name": "主唱", "count": 2}, {"name": "心之钢", "count": 1}, {"name": "R&B", "count": 1}], "augs": ["在剧院中永生", "四喜临门", "扩展包++", "专属定制", "贸易中心", "光明圣物"], "rec": 44.28}, {"slug": "syndra-malzahar-zac-3fe69e8c", "name": "4主宰·辛德拉&玛尔扎哈", "tier": "Trap", "avg": "5.23", "avgNum": 5.23, "top4": "34.7%", "top4Num": 34.7, "top1": "5.1%", "top1Num": 5.1, "pick": "0.47", "pickNum": 0.47, "pop": "7", "diff": "较易", "sample": 585, "units": [{"name": "扎克", "clean": "扎克", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "石像鬼石板甲", "冕卫"]}, {"name": "辛德拉（推荐追3★）", "clean": "辛德拉", "cost": "3费", "costNum": 3, "star3": true, "items": ["珠光护手", "班克斯的魔法帽", "大天使之杖"]}, {"name": "玛尔扎哈（推荐追3★）", "clean": "玛尔扎哈", "cost": "3费", "costNum": 3, "star3": true, "items": ["珠光护手", "巨人捕手", "莫雷洛秘典"]}, {"name": "艾克", "clean": "艾克", "cost": "3费", "costNum": 3, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "狂徒铠甲"]}, {"name": "布隆", "clean": "布隆", "cost": "3费", "costNum": 3, "star3": false, "items": ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"]}, {"name": "塔里克", "clean": "塔里克", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "主宰", "count": 4}, {"name": "海之歌", "count": 3}, {"name": "编舞师", "count": 2}, {"name": "天才", "count": 2}, {"name": "合成器浪潮", "count": 1}, {"name": "作曲家", "count": 1}], "augs": ["炽天使之拥", "大百宝袋", "英勇福袋++", "团队建设", "光明圣物", "反响"], "rec": 44.02}, {"slug": "malzahar-amumu-alune-6e7920be", "name": "5天才·玛尔扎哈", "tier": "Trap", "avg": "5.36", "avgNum": 5.36, "top4": "32.3%", "top4Num": 32.3, "top1": "4.5%", "top1Num": 4.5, "pick": "0.50", "pickNum": 0.5, "pop": "7", "diff": "较易", "sample": 620, "units": [{"name": "拉露恩", "clean": "拉露恩", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "玛尔扎哈（推荐追3★）", "clean": "玛尔扎哈", "cost": "3费", "costNum": 3, "star3": true, "items": ["珠光护手", "班克斯的魔法帽", "巨人捕手"]}, {"name": "阿木木（推荐追3★）", "clean": "阿木木", "cost": "3费", "costNum": 3, "star3": true, "items": ["石像鬼石板甲", "振奋盔甲", "天才纹章"]}, {"name": "艾克", "clean": "艾克", "cost": "3费", "costNum": 3, "star3": false, "items": ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"]}, {"name": "布隆", "clean": "布隆", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "拉克丝", "clean": "拉克丝", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "妮蔻", "clean": "妮蔻", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "天才", "count": 5}, {"name": "主宰", "count": 2}, {"name": "心之钢", "count": 1}, {"name": "作曲家", "count": 1}, {"name": "EMO", "count": 1}], "augs": ["更要命的帽子", "炽天使之拥", "光明圣物", "便携锻炉", "获得28金币", "扩展包++"], "rec": 42.65}, {"slug": "yunara-elise-shyvana-b152090a", "name": "6主唱·芸阿娜", "tier": "Trap", "avg": "5.36", "avgNum": 5.36, "top4": "30.9%", "top4Num": 30.9, "top1": "2.1%", "top1Num": 2.1, "pick": "0.15", "pickNum": 0.15, "pop": "8", "diff": "一般", "sample": 191, "units": [{"name": "希瓦娜", "clean": "希瓦娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "振奋盔甲", "薄暮法袍"]}, {"name": "巴德", "clean": "巴德", "cost": "3费", "costNum": 3, "star3": false, "items": ["莫雷洛秘典", "最后的轻语"]}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "斯维因", "clean": "斯维因", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "俄洛伊", "clean": "俄洛伊", "cost": "2费", "costNum": 2, "star3": false, "items": ["石像鬼石板甲", "圣盾使的誓约", "振奋盔甲"]}, {"name": "芸阿娜（推荐追3★）", "clean": "芸阿娜", "cost": "1费", "costNum": 1, "star3": true, "items": ["鬼索的狂暴之刃", "无尽之刃", "锐利之刃"]}, {"name": "伊莉丝（推荐追3★）", "clean": "伊莉丝", "cost": "1费", "costNum": 1, "star3": true, "items": ["石像鬼石板甲", "振奋盔甲", "圣盾使的誓约"]}, {"name": "瑟提（推荐追3★）", "clean": "瑟提", "cost": "1费", "costNum": 1, "star3": true, "items": []}], "traits": [{"name": "主唱", "count": 6}, {"name": "离子火花", "count": 3}, {"name": "迅击鼓手", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "心之钢", "count": 1}], "augs": ["宝宝学院", "便携锻炉", "大百宝袋", "嘀嘀街区", "爆点 II", "前线地基"], "rec": 40.54}, {"slug": "seraphine-evelynn-gragas-0c964234", "name": "5K/DA·萨勒芬妮&伊芙琳", "tier": "Trap", "avg": "5.99", "avgNum": 5.99, "top4": "20.7%", "top4Num": 20.7, "top1": "3.7%", "top1Num": 3.7, "pick": "0.11", "pickNum": 0.11, "pop": "7", "diff": "一般", "sample": 164, "units": [{"name": "阿卡丽", "clean": "阿卡丽", "cost": "5费", "costNum": 5, "star3": false, "items": ["秘法手套"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "伊芙琳", "clean": "伊芙琳", "cost": "3费", "costNum": 3, "star3": false, "items": ["珠光护手", "正义之手", "班克斯的魔法帽"]}, {"name": "萨勒芬妮（推荐追3★）", "clean": "萨勒芬妮", "cost": "2费", "costNum": 2, "star3": true, "items": ["K/DA纹章", "虚空之杖", "莫雷洛秘典"]}, {"name": "古拉加斯（推荐追3★）", "clean": "古拉加斯", "cost": "2费", "costNum": 2, "star3": true, "items": ["石像鬼石板甲", "狂徒铠甲", "振奋盔甲"]}, {"name": "妮蔻（推荐追3★）", "clean": "妮蔻", "cost": "1费", "costNum": 1, "star3": true, "items": ["珠光护手", "朔极之矛", "虚空之杖"]}, {"name": "莉莉娅（推荐追3★）", "clean": "莉莉娅", "cost": "1费", "costNum": 1, "star3": true, "items": []}], "traits": [{"name": "K/DA", "count": 6}, {"name": "护卫", "count": 2}, {"name": "独立音乐人", "count": 1}], "augs": ["棱彩巡演：K/DA", "棱彩命运", "投资+", "扩展包++", "盲盒 II", "四喜临门"], "rec": 39.5}, {"slug": "ahri-yuumi-garen-006fc3ba", "name": "2编舞师·阿狸&悠米", "tier": "Trap", "avg": "5.75", "avgNum": 5.75, "top4": "20.6%", "top4Num": 20.6, "top1": "3.6%", "top1Num": 3.6, "pick": "0.13", "pickNum": 0.13, "pop": "8", "diff": "容易", "sample": 165, "units": [{"name": "阿狸", "clean": "阿狸", "cost": "4费", "costNum": 4, "star3": false, "items": ["珠光护手", "朔极之矛", "蓝霸符"]}, {"name": "悠米", "clean": "悠米", "cost": "4费", "costNum": 4, "star3": false, "items": ["虚空之杖", "莫雷洛秘典", "珠光护手"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "斯特拉克的挑战护手", "冕卫"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": ["石像鬼石板甲", "离子火花", "振奋盔甲"]}, {"name": "加里奥", "clean": "加里奥", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "奎桑提", "clean": "奎桑提", "cost": "3费", "costNum": 3, "star3": false, "items": []}, {"name": "俄洛伊", "clean": "俄洛伊", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "卢锡安", "clean": "卢锡安", "cost": "2费", "costNum": 2, "star3": false, "items": []}], "traits": [{"name": "编舞师", "count": 2}, {"name": "爵士乐", "count": 2}, {"name": "护卫", "count": 2}, {"name": "安可", "count": 2}, {"name": "大触打击乐", "count": 2}, {"name": "主唱", "count": 2}, {"name": "心之钢", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["四喜临门", "便携锻炉", "专属定制", "大百宝袋", "获得28金币", "源计划上行链路"], "rec": 39.44}, {"slug": "yasuo-akali-kda-garen-506b7414", "name": "5真实伤害·亚索&阿卡丽", "tier": "Trap", "avg": "6.37", "avgNum": 6.37, "top4": "18.9%", "top4Num": 18.9, "top1": "4.8%", "top1Num": 4.8, "pick": "0.19", "pickNum": 0.19, "pop": "9", "diff": "难", "sample": 270, "units": [{"name": "阿卡丽", "clean": "阿卡丽", "cost": "5费", "costNum": 5, "star3": false, "items": ["珠光护手", "汲取剑", "正义之手"]}, {"name": "亚索", "clean": "亚索", "cost": "4费", "costNum": 4, "star3": false, "items": ["无尽之刃", "正义之手", "斯特拉克的挑战护手"]}, {"name": "盖伦", "clean": "盖伦", "cost": "4费", "costNum": 4, "star3": false, "items": ["斯特拉克的挑战护手", "石像鬼石板甲", "冕卫"]}, {"name": "永恩", "clean": "永恩", "cost": "4费", "costNum": 4, "star3": false, "items": ["真实伤害纹章", "无尽之刃", "正义之手"]}, {"name": "蕾欧娜", "clean": "蕾欧娜", "cost": "4费", "costNum": 4, "star3": false, "items": []}, {"name": "艾克", "clean": "艾克", "cost": "3费", "costNum": 3, "star3": false, "items": ["石像鬼石板甲", "冕卫", "薄暮法袍"]}, {"name": "赛娜", "clean": "赛娜", "cost": "3费", "costNum": 3, "star3": false, "items": ["无尽之刃", "蓝霸符", "朔极之矛"]}, {"name": "奇亚娜", "clean": "奇亚娜", "cost": "2费", "costNum": 2, "star3": false, "items": []}, {"name": "凯南", "clean": "凯南", "cost": "1费", "costNum": 1, "star3": false, "items": []}], "traits": [{"name": "真实伤害", "count": 5}, {"name": "舞者", "count": 2}, {"name": "护卫", "count": 2}, {"name": "心之钢", "count": 1}, {"name": "说唱女王", "count": 1}, {"name": "合成器浪潮", "count": 1}], "augs": ["化痛苦为激情", "四喜临门", "获得28金币", "扩展包++", "投资+", "便携锻炉"], "rec": 36.76}];
+const PHASES = {"九五·娑娜&史密奇": {"early": "用低费经纪人 / 爵士 / 主唱牌（加里奥、奎桑提、蕾欧娜）打工，2-1 升 4、2-5 升 5、3-2 升 6；优先把娑娜的羊刀 + 蓝霸符做出来挂给打工仔。", "mid": "4-1 升 7 少 D 稳血，4-2 到 4-5 靠利息上 8，找 4 费蕾欧娜二星和 5 费框架；海克斯优先升级咯、投资+、金币类经济。", "late": "上 9 补娑娜、史密奇、蒙多、芮尔，吃满爵士乐 / 经纪人多羁绊加成。娑娜 1 星就能用、2 星吃鸡；血线低别硬上 9，难度标注「较难」。", "tip": "当前 19.2d 登场约 2.6%、前四约 59%、登顶约 41%，是数据里「上限最高」的一档，但成型门槛也最高。"}, "4编舞师·崔斯特&永恩": {"early": "用 3 费以下编舞师 / 舞者牌过渡，装备优先做永恩的无尽 + 正义之手 + 最后轻语；2-1 升 4、2-5 升 5、3-2 升 6。", "mid": "4-1 升 7 小 D 找永恩、盖伦稳血，4-2 上 8 开 D；盖伦主坦带血手 + 板甲 + 冕卫，永恩拾输出装。", "late": "上 9 找崔斯特、奈德丽、蒙多，凑 4 编舞师 + 心之钢 / 经纪人；崔斯特带羊刀 + 珠光护手 + 虚空杖。", "tip": "19.2d 登场 1.35%、前四 65.2%、登顶 24.9%，属于「有人玩但没到卷」的强势运营线；难度较难。"}, "7离子火花·金克丝&阿萝拉": {"early": "用离子火花低费牌（安妮、伊莉丝、提伯斯）过渡，装备直接合成给金克丝：羊刀 → 无尽 → 最后轻语；2-1 升 4、2-5 升 5。", "mid": "4-1 升 7、4-2 前后上 8 开 D，找二星金克丝、阿萝拉、希瓦娜；希瓦娜带板甲 + 振奋 + 狂徒。", "late": "上 9 补格温、厄运小姐、霞，把离子火花拉到 7 吃棱彩「粉丝浪潮」；海克斯优先离子火花专属强化（声浪高涨、夜空正被点亮等）。", "tip": "19.2 金克丝导弹加强、棱彩粉丝浪潮改为随战斗增强，当前 58.5% 前四 / 15.3% 登顶、登场 3.45%，是「稳 + 不算太卷」的一线运营。", "tipOk": true}, "3心之钢·厄斐琉斯&格温": {"early": "心之钢收菜开局，低费伊莉丝 / 瑟提 / 拉露恩站场；厄斐琉斯装备（羊刀 + 无尽 + 海妖）优先做，2-1 升 4、2-5 升 5。", "mid": "7 级补希瓦娜主坦、崔斯特副 C，4-2 前后上 8；收菜期间盯紧血线，别为了多收一轮把自己收死。", "late": "上 9 找厄斐琉斯、格温、努努、蒙多，凑 3 心之钢 + 3 离子火花 + 4 主唱成型。", "tip": "19.2 加强了 (7) 心之钢强化，但这套登场只有 0.26%，样本 300+，属于「会玩就很赚」的低竞争线。", "tipOk": true}, "6护卫·烈娜塔·戈拉斯克&萨勒芬妮": {"early": "低费慢 D：2 阶段用护卫 / 古典乐低费牌，5 级前后开始 D 莉莉娅、凯南、烈娜塔、萨勒芬妮的三星。", "mid": "6-7 级继续追三星（数据里烈娜塔、萨勒芬妮、内瑟斯都标了推荐追 3★），凑 6 护卫；烈娜塔带大天使 + 科技枪 + 虚空杖。", "late": "8 级补蕾欧娜、奎桑提、贾克斯，把 6 护卫拉满；萨勒芬妮带莫雷洛 + 虚空杖 + 大天使。", "tip": "强度在线（57.8% 前四），但登场 13.4%、约 1.9 万场样本，是环境里最卷的几套之一；19.2d 还削了 6 护卫双抗（105→100）和内瑟斯治疗数值，遇同行别硬玩。"}, "4国风·霞&金克丝": {"early": "用伊莉丝、拉克丝等低费国风 / 离子火花牌过渡；装备先做金克丝（羊刀 + 无尽 + 最后轻语），再补霞（无尽 + 朔极之矛 + 最后轻语）。", "mid": "4-1 升 7、4-2 前后上 8 开 D，找霞与孙悟空二星；孙悟空 / 希瓦娜双前排带板甲 + 振奋 + 狂徒。", "late": "上 9 补迦娜、李青、格温，凑 4 国风 + 5 离子火花；注意国风线的弈子需要先完成解锁任务（如孙悟空），按游戏内条件提前规划。", "tip": "登场 0.95%、前四 57%、登顶 13.1%，样本 1,100+，是这张表里「冷门 + 稳分」平衡最好的一套；国风线在 19.2 只是修 bug、19.2d 未被削。", "tipOk": true}, "3海之歌·艾希&萨勒芬妮": {"early": "低费慢 D：5-6 级追艾希、萨勒芬妮、俄洛伊三星；艾希带羊刀 + 无尽 + 锐利之刃。", "mid": "6-7 级继续追雷克顿、塔里克三星，凑 3 海之歌 + 3 主唱；萨勒芬妮带莫雷洛 + 珠光护手 + 虚空杖。", "late": "8 级补布隆、加里奥、巴德，补 2 主宰 / 2 爵士乐；俄洛伊主坦带板甲 + 誓约 + 振奋。", "tip": "19.2d 艾希被削（每支箭 35/53/80 → 33/50/76），且登场 12.9%、约 1.6 万场样本，同行非常多。"}, "3五杀乐队·史密奇&崔斯特": {"early": "用五杀 / 摇滚恶魔低费牌（奥拉夫等）打工；史密奇装备（无尽 + 血手 + 夜之刃）优先做。", "mid": "4-1 升 7 小 D 找约里克、加里奥、斯维因，4-2 上 8 开 D 找史密奇、崔斯特；约里克主坦带板甲 + 振奋 + 狂徒。", "late": "上 9 补梅尔、薇恩，凑 3 五杀乐队 + 3 摇滚恶魔；五杀羁绊有斩杀机制，注意站位让史密奇别被集火。", "tip": "19.1a、19.2 连续加强五杀乐队（15/30/35% → 15/35/40%），当前登场 3.88%、前四 54.2%、登顶 22.6%，是不错的中高费运营。"}, "7五杀乐队·莫德凯撒&崔斯特": {"early": "五杀 / 花式射手低费过渡，莫德凯撒装备（羊刀 + 夜之刃 + 水银）优先，2-1 升 4、2-5 升 5。", "mid": "7 级补约里克、凯尔、加里奥，4-2 上 8 找莫德凯撒、崔斯特；7 五杀需要纹章类转职，数据里崔斯特带五杀乐队纹章。", "late": "上 9 完成 7 五杀乐队，靠斩杀线清场；凯尔 / 崔斯特补输出，莫德凯撒站前排吃伤害。", "tip": "登场 4.9%、前四 52.7%，样本 7,000+，难度「较难」，属于需要纹章才成立的体系。"}, "3迅击鼓手·凯尔&梅尔": {"early": "低费迅击鼓手 / 五杀（奥拉夫、加里奥）过渡；凯尔装备羊刀 + 珠光护手 + 巨人捕手先做。", "mid": "7 级解锁凯尔后上阵稳血，4-2 前后上 8 找凯尔、梅尔、约里克二星；约里克主坦带板甲 + 振奋 + 狂徒。", "late": "上 9 补史密奇、洛克、巴德，吃 3 迅击鼓手 + 3 爵士乐 + 3 摇滚恶魔；凯尔 19.2 获加强。", "tip": "凯尔虽被加强，但登场 14.7%、样本 1.8 万，是全环境最卷的两套之一；没牌请早转 4 编舞师·崔斯特&永恩。"}, "4舞者·永恩&亚索": {"early": "舞者 / 心之钢低费打工，永恩装备（无尽 + 正义之手 + 最后轻语）优先；2-1 升 4、2-5 升 5。", "mid": "4-1 升 7 小 D 找永恩、亚索，4-2 上 8 开 D 二星；盖伦主坦带血手 + 冕卫 + 板甲。", "late": "上 9 补崔斯特、阿狸、蕾欧娜；4 舞者 + 3 编舞师 + 3 心之钢。", "tip": "登场 15.0%、前四仅 47.9%，是最卷且数据偏差的一套；如果手上有永恩，优先考虑转 4 编舞师·崔斯特&永恩（65.2% 前四）。"}, "5心之钢·厄斐琉斯&永恩": {"early": "心之钢收菜开局，低费瑟提、奎桑提、蕾欧娜站场；永恩 / 厄斐琉斯装备优先做。", "mid": "4-1 升 7、4-2 上 8 找永恩、盖伦；血线压力大时提前收菜止血。", "late": "上 9 找厄斐琉斯、崔斯特、蒙多，5 心之钢吃满强化；蕾欧娜主坦带薄暮 + 板甲 + 振奋。", "tip": "登场 8.4%、前四 43.7%，难度「难」，高投入低回报，环境里已被更好的心之钢变体取代。"}, "5高能流行·萨勒芬妮&提莫": {"early": "低费慢 D：5-6 级追萨勒芬妮、可酷伯、吉格斯、璐璐、崔丝塔娜三星。", "mid": "多个三星后萨勒芬妮变身超级巨星，热度叠满解锁提莫，凑 5 高能流行。", "late": "8 级补盖伦、斯维因；提莫带珠光护手 + 朔极之矛 + 班克斯的魔法帽。", "tip": "三周内被连砍三次（19.1a、19.2、19.2d），19.2 还把超级巨星给弈子的间隔 2→3 回合；当前前四 44.8%，不建议当主力。"}, "4古典乐·烬&梅尔": {"early": "用卢锡安、内瑟斯等低费打工，烬装备（无尽 + 最后轻语 + 锐利之刃）优先。", "mid": "4-1 升 7 找烬、梅尔、锤石，4-2 上 8 开 D；锤石主坦带板甲 + 振奋 + 冕卫，梅尔带莫雷洛 + 古典乐纹章 + 虚空杖。", "late": "上 9 补弗拉基米尔、史密奇；古典乐 + 爵士乐 + 安可多羁绊联动。", "tip": "19.2d 烬被加强（小提琴 25/38 → 27/40，AD 80/120 → 90/132），但当前只 36.7% 前四，属于「补强了但仍偏弱」。"}, "3离子火花·金克丝&梅尔": {"early": "低费离子火花过渡，装备直接给金克丝：羊刀 + 无尽 + 最后轻语。", "mid": "4-2 上 8 开 D 找金克丝、梅尔、希瓦娜二星；希瓦娜带板甲 + 振奋 + 狂徒。", "late": "上 9 补格温、悠米、加里奥，凑 4 离子火花 + 2 主教 / 2 安可。", "tip": "登场 5.97%、前四仅 37.9%，是同体系的降配版本，直接玩 7 离子火花·金克丝&阿萝拉更强。"}, "4花式射手·薇恩&崔斯特": {"early": "主宰 / 五杀低费打工，薇恩装备羊刀 + 无尽 + 锐利之刃。", "mid": "4-2 上 8 找薇恩、扎克、约里克、德莱文；扎克主坦带板甲 + 振奋 + 誓约。", "late": "上 9 补崔斯特、蔚，凑 4 花式射手 + 5 主宰。", "tip": "登场 2.08%、前四 39.3%，属于人气高于强度的反例，不建议。"}, "5天才·玛尔扎哈": {"early": "低费慢 D：6-7 级追玛尔扎哈、阿木木、拉克丝三星，玛尔扎哈带珠光护手 + 班克斯的魔法帽 + 巨人捕手。", "mid": "7 级继续追三星，阿木木带板甲 + 振奋 + 天才纹章；凑 5 天才。", "late": "补拉露恩、艾克、布隆；天才回蓝让玛尔扎哈持续输出。", "tip": "前四仅 32.3%，被标记为 Trap（避雷），不要玩。"}, "4编舞师·洛": {"early": "用舞者 / 心之钢低费过渡，2-1 升 4、2-5 升 5。", "mid": "4-2 上 8 找永恩、亚索、盖伦稳血，装备先做永恩 / 亚索的物理装。", "late": "上 9 找洛、奈德丽、蒙多、蕾欧娜，凑 4 编舞师 + 4 舞者 + 3 心之钢。", "tip": "94.7% 前四、54.9% 登顶，但只有 206 场样本、登场 0.15%，是「胡了才能玩」的上限局，不要硬玩。"}, "3离子火花·史密奇&金克丝": {"early": "用离子火花低费牌过渡，装备优先金克丝（羊刀 + 无尽 + 最后轻语）或史密奇（无尽 + 血手 + 夜之刃）。", "mid": "4-2 上 8 开 D 找金克丝、希瓦娜、史密奇；希瓦娜带板甲 + 振奋 + 冕卫。", "late": "上 9 补努努、梅尔、悠米，凑 3 离子火花 + 音乐制作人 / 爵士乐多羁绊。", "tip": "77.2% 前四但只有 259 场样本（登场 0.18%），小样本参考即可。"}, "3经纪人·纳什男爵&玛尔扎哈": {"early": "低费慢 D：6 级前后追玛尔扎哈三星，玛尔扎哈带珠光护手 + 大天使 + 莫雷洛。", "mid": "7 级补盖伦、奎桑提，凑 3 经纪人；纳什男爵需要先完成解锁任务，条件不满足时别开 D。", "late": "8-9 级补男爵、蒙多、蕾欧娜、阿狸、拉露恩；男爵带珠光护手 + 无尽 + 蓝霸符。", "tip": "57.8% 前四 / 33.1% 登顶，但只有 263 场样本、登场 0.19%，依赖男爵解锁条件。"}, "2电子舞曲·泽丽&史密奇": {"early": "用爵士 / 主唱低费牌过渡，2-1 升 4、2-5 升 5、3-2 升 6，不要过早 D 牌。", "mid": "4-1 升 7 少 D 稳血，靠利息 4-5 前后上 8，找蕾欧娜、加里奥。", "late": "上 9 找泽丽、史密奇、蒙多、蔚、崔斯特，凑 2 电子舞曲 + 经纪人 / 爵士乐多羁绊。", "tip": "样本 193 场、登场 0.16%，数据参考价值有限。"}, "6主宰·卡尔萨斯&萨勒芬妮": {"early": "低费慢 D：6-7 级追卡尔萨斯、萨勒芬妮、安妮、古拉加斯、奥拉夫三星；卡尔萨斯带班克斯魔法帽 + 珠光护手 + 大天使。", "mid": "安妮主坦带板甲 + 狂徒 + 冕卫，凑 6 主宰 + 3 五杀乐队。", "late": "8 级补约里克、扎克、布隆；萨勒芬妮带虚空杖 + 莫雷洛 + 朔极之矛。", "tip": "登场 0.56%、前四 44.8%，属于冷门但数据一般的体系。"}, "5天才·拉克丝&玛尔扎哈": {"early": "低费慢 D：6-7 级追拉克丝、玛尔扎哈、安妮、古拉加斯三星；拉克丝带班克斯魔法帽 + 珠光护手 + 巨人捕手。", "mid": "玛尔扎哈带红霸符 + 珠光护手 + 巨人捕手，凑 5 天才 + 3 主宰。", "late": "7-8 级补拉露恩、艾克；7 级是这套的成型节点。", "tip": "登场 0.15%、前四 44.6%，样本 186 场，偏冷门且不稳定。"}, "2电子舞曲·史密奇&崔斯特": {"early": "用五杀 / 花式射手低费牌过渡，装备优先史密奇（无尽 + 血手 + 夜之刃）。", "mid": "4-1 升 7 小 D，4-2 上 8 找盖伦、约里克；9 级前别 D 太深。", "late": "上 9 找史密奇、崔斯特、蔚，凑 2 电子舞曲 + 五杀 / 爵士乐多羁绊。", "tip": "登场 0.20%、前四 44.0%，样本 266 场，低竞争但强度一般。"}, "3编舞师·梅尔&凯尔": {"early": "用编舞师 / 五杀低费牌过渡，凯尔装备羊刀 + 珠光护手 + 虚空杖优先。", "mid": "4-2 上 8 找梅尔、凯尔、盖伦、约里克；盖伦带血手 + 板甲 + 冕卫。", "late": "上 9 补史密奇、洛、佛耶戈，凑 3 编舞师 + 3 五杀乐队 + 3 主宰。", "tip": "登场 0.21%、前四 40.8%，难度「难」，样本 294 场，暂不推荐。"}, "4主宰·辛德拉&玛尔扎哈": {"early": "7 级慢 D：追辛德拉、玛尔扎哈三星（两张都是 3 费核心），辛德拉带珠光护手 + 班克斯魔法帽 + 大天使。", "mid": "7 级继续追三星，扎克 / 艾克 / 布隆做主坦，凑 4 主宰 + 3 海之歌。", "late": "盖伦补前排；玛尔扎哈带珠光护手 + 巨人捕手 + 莫雷洛。", "tip": "19.2d 辛德拉加强（伤害 365/550/890），但当前前四仅 34.7%、被标 Trap，不建议。"}, "6主唱·芸阿娜": {"early": "1 费赌狗：低费追芸阿娜、伊莉丝、瑟提三星，芸阿娜带羊刀 + 无尽 + 锐利之刃。", "mid": "伊莉丝 / 俄洛伊主坦，凑 6 主唱 + 3 离子火花。", "late": "8 级补希瓦娜、加里奥、斯维因、巴德。", "tip": "登场 0.15%、前四 30.9%，Trap，不要玩。"}, "5K/DA·萨勒芬妮&伊芙琳": {"early": "低费慢 D：6-7 级追萨勒芬妮、古拉加斯、妮蔻、莉莉娅三星；萨勒芬妮需要 K/DA 纹章。", "mid": "伊芙琳带珠光护手 + 正义之手 + 班克斯魔法帽，凑 6 K/DA。", "late": "补阿卡丽、蕾欧娜，做 6 K/DA 棱彩任务。", "tip": "登场 0.11%、前四 20.7%，Trap，属于高门槛低回报。"}, "2编舞师·阿狸&悠米": {"early": "低费打工过渡，装备优先阿狸（珠光护手 + 朔极之矛 + 蓝霸符）。", "mid": "4-2 上 8 找阿狸、悠米、盖伦、蕾欧娜。", "late": "补加里奥、奎桑提、俄洛伊。", "tip": "登场 0.13%、前四 20.6%，Trap，不要玩。"}, "5真实伤害·亚索&阿卡丽": {"early": "真实伤害线需要纹章给永恩，前期用低费真实伤害 / 舞者牌过渡。", "mid": "4-1 升 7、4-2 上 8 找亚索、永恩、盖伦、蕾欧娜。", "late": "上 9 找阿卡丽，凑 5 真实伤害；阿卡丽带珠光护手 + 汲取剑 + 正义之手。", "tip": "登场 0.19%、前四 18.9%，难度「难」，Trap。"}, "5离子火花·金克丝&格温": {"early": "低费离子火花过渡，金克丝装备羊刀 + 无尽 + 最后轻语。", "mid": "4-2 上 8 找金克丝、希瓦娜、提伯斯；格温 / 厄运小姐补充输出。", "late": "上 9 补格温、厄运小姐、努努、蒙多，5 离子火花 + 音乐制作人。", "tip": "登场 0.13%、样本 164 场，是 7 离子火花体系的小样本变体，参考价值有限。"}};
+</script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const el = (t, c, h) => { const e = document.createElement(t); if(c) e.className = c; if(h !== undefined) e.innerHTML = h; return e; };
+  const state = { hero:'', item:'', q:'', tier:'', cold:false, stable:false, sort:'rec' };
+
+  // 下拉选项
+  const heroCount = {}, itemCount = {};
+  COMPS.forEach(c => {
+    new Set(c.units.map(u => u.clean)).forEach(h => heroCount[h] = (heroCount[h]||0)+1);
+    new Set(c.units.flatMap(u => u.items)).forEach(i => itemCount[i] = (itemCount[i]||0)+1);
+  });
+  const fill = (sel, map, label) => {
+    Object.entries(map).sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0],'zh')).forEach(([k,v]) => {
+      const o = document.createElement('option'); o.value = k; o.textContent = `${k}（${v} 套）`; sel.appendChild(o);
+    });
+  };
+  fill($('#fHero'), heroCount);
+  fill($('#fItem'), itemCount);
+
+  function matched(){
+    return COMPS.filter(c => {
+      if (state.hero && !c.units.some(u => u.clean === state.hero)) return false;
+      if (state.item && !c.units.some(u => u.items.includes(state.item))) return false;
+      if (state.tier && c.tier !== state.tier) return false;
+      if (state.cold && !(c.pickNum < 3)) return false;
+      if (state.stable && !(c.top4Num >= 55)) return false;
+      if (state.q) {
+        const q = state.q.toLowerCase();
+        const hay = (c.name + ' ' + c.units.map(u=>u.clean).join(' ') + ' ' + c.traits.map(t=>t.name).join(' ')).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }).sort((a,b) => {
+      switch(state.sort){
+        case 'rec': return b.rec - a.rec;
+        case 'top1': return b.top1Num - a.top1Num;
+        case 'pickAsc': return a.pickNum - b.pickNum;
+        case 'sample': return b.sample - a.sample;
+        case 'avgAsc': return a.avgNum - b.avgNum;
+        case 'coldt4': return (b.top4Num - b.pickNum*1.6) - (a.top4Num - a.pickNum*1.6);
+        default: return b.top4Num - a.top4Num;
+      }
+    });
+  }
+
+  const diffClass = d => d.includes('容易') ? 'easy' : (d.includes('较易') ? 'easy' : (d.includes('难') && !d.includes('较') ? 'hard' : 'mid'));
+
+  function render(){
+    const list = matched();
+    // active filters
+    const act = $('#active'); act.innerHTML = '';
+    const addAct = (label, fn) => {
+      const s = el('span','active-filter', label + '<x>×</x>');
+      s.querySelector('x').onclick = fn; act.appendChild(s);
+    };
+    if (state.hero) addAct('棋子：'+state.hero, () => { state.hero=''; $('#fHero').value=''; render(); });
+    if (state.item) addAct('装备：'+state.item, () => { state.item=''; $('#fItem').value=''; render(); });
+    if (state.tier) addAct('梯队：'+state.tier, () => { state.tier=''; setTierBtn(''); render(); });
+    if (state.cold) addAct('只看冷门', () => { state.cold=false; $('#fCold').checked=false; render(); });
+    if (state.stable) addAct('前四率≥55%', () => { state.stable=false; $('#fStable').checked=false; render(); });
+    if (state.q) addAct('搜索：'+state.q, () => { state.q=''; $('#fQ').value=''; render(); });
+
+    $('#count').innerHTML = `共匹配到 <b>${list.length}</b> 套阵容（共 ${COMPS.length} 套）`;
+
+    const grid = $('#grid'); grid.innerHTML = '';
+    if (!list.length){
+      grid.appendChild(el('div','empty','<b>没有符合条件的阵容</b>换个棋子/装备，或点「清空筛选」看看全部。'));
+      return;
+    }
+    list.forEach(c => {
+      const card = el('div','card');
+      const cores = c.units.slice(0,3).map(u => `<span class="uchip c${u.costNum}">${u.clean}${u.star3?' ★3':''}</span>`).join('');
+      const pickCls = c.pickNum < 3 ? 'cold' : 'hot';
+      const pickLabel = c.pickNum < 3 ? '冷门' : (c.pickNum >= 10 ? '超卷' : '热门');
+      card.innerHTML = `
+        <div class="card-top">
+          <h3>${c.name}</h3>
+          <span class="tier ${c.tier}">${c.tier}</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="v good">${c.top4}</div><div class="k">前四率</div></div>
+          <div class="stat"><div class="v warn">${c.top1}</div><div class="k">登顶率</div></div>
+          <div class="stat"><div class="v">${c.pick}%</div><div class="k">登场占比</div></div>
+          <div class="stat"><div class="v">${c.sample.toLocaleString()}</div><div class="k">样本</div></div>
+        </div>
+        <div class="units">${cores}</div>
+        <div class="card-foot">
+          <span><span class="pill ${diffClass(c.diff)}">难度 ${c.diff}</span> <span class="pill ${pickCls}">${pickLabel}</span>${c.sample < 300 ? ' <span class="pill hard">⚠ 小样本</span>' : (c.sample < 800 ? ' <span class="pill mid">样本偏少</span>' : '')}</span>
+          <span>${c.pop} 人口 · 查看详情 →</span>
+        </div>`;
+      card.onclick = () => { history.replaceState(null,'','#comp='+encodeURIComponent(c.name)); openModal(c); };
+      grid.appendChild(card);
+    });
+  }
+
+  function openModal(c){
+    const ph = PHASES[c.name] || {early:'—', mid:'—', late:'—', tip:''};
+    $('#mTitle').textContent = c.name;
+    $('#mTags').innerHTML = `<span class="tier ${c.tier}">${c.tier}</span>
+      <span class="pill">成型 ${c.pop} 人口</span>
+      <span class="pill ${diffClass(c.diff)}">难度 ${c.diff}</span>
+      <span class="pill ${c.pickNum < 3 ? 'cold' : 'hot'}">登场 ${c.pick}%${c.pickNum < 3 ? ' · 冷门' : ''}</span>`;
+
+    const unitRows = c.units.map(u => `<tr>
+      <td>${u.clean}${u.star3 ? '<div class="star3">推荐追 3★</div>' : ''}</td>
+      <td><span class="cost">${u.cost}</span></td>
+      <td>${u.items.length ? `<div class="items-inline">${u.items.map(i=>`<span class="ichip">${i}</span>`).join('')}</div>` : '<span class="cost">—</span>'}</td>
+    </tr>`).join('');
+
+    $('#mBody').innerHTML = `
+      <div class="sec">
+        <div class="mstats">
+          <div class="stat"><div class="v">${c.avg}</div><div class="k">平均排名</div></div>
+          <div class="stat"><div class="v good">${c.top4}</div><div class="k">前四率</div></div>
+          <div class="stat"><div class="v warn">${c.top1}</div><div class="k">登顶率</div></div>
+          <div class="stat"><div class="v">${c.pick}%</div><div class="k">登场占比</div></div>
+          <div class="stat"><div class="v">${c.sample.toLocaleString()}</div><div class="k">样本数</div></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h4>发育思路 · 前期 / 中期 / 后期</h4>
+        <div class="phases">
+          <div class="phase early"><div class="ph">前期 <i>2-1 ~ 3 阶段</i></div><p>${ph.early}</p></div>
+          <div class="phase mid"><div class="ph">中期 <i>4 阶段</i></div><p>${ph.mid}</p></div>
+          <div class="phase late"><div class="ph">后期 <i>5 阶段以后</i></div><p>${ph.late}</p></div>
+        </div>
+        ${ph.tip ? `<div class="tip ${ph.tipOk ? 'ok' : ''}">${ph.tip}</div>` : ''}
+      </div>
+      <div class="sec">
+        <h4>阵容成员与推荐出装</h4>
+        <table><tr><th>弈子</th><th>费用</th><th>推荐装备</th></tr>${unitRows}</table>
+      </div>
+      <div class="sec">
+        <h4>羁绊构成</h4>
+        <div>${c.traits.map(t => `<span class="trait-chip">${t.name} <b>×${t.count}</b></span>`).join('')}</div>
+      </div>
+      <div class="sec">
+        <h4>高分推荐海克斯</h4>
+        <div class="aug-list">${c.augs.map(a => `<span class="aug">${a}</span>`).join('') || '<span class="msrc">—</span>'}</div>
+      </div>
+      ${c.sample < 300 ? '<div class="tip">⚠ 这套只有 ' + c.sample + ' 场样本，数据波动大，只适合「胡了才玩」，不要当作可强行运营的阵容。</div>' : ''}
+      <div class="sec"><div class="msrc">数据与出装来自 MaomiTFT 金铲铲资料库（19.2d 快照，第三方统计）。发育思路为参考打法，请结合来牌与对手灵活调整。</div></div>`;
+    $('#overlay').classList.add('on');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(){ $('#overlay').classList.remove('on'); document.body.style.overflow=''; if(location.hash) history.replaceState(null,'',location.pathname+location.search); }
+  $('#mClose').onclick = closeModal;
+  $('#overlay').onclick = e => { if (e.target === $('#overlay')) closeModal(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  function setTierBtn(t){
+    document.querySelectorAll('#tierRow .tier-btn').forEach(b => b.classList.toggle('on', b.dataset.tier === t));
+  }
+  document.querySelectorAll('#tierRow .tier-btn').forEach(b => b.onclick = () => {
+    state.tier = (state.tier === b.dataset.tier) ? '' : b.dataset.tier;
+    setTierBtn(state.tier); render();
+  });
+  $('#fHero').onchange = e => { state.hero = e.target.value; render(); };
+  $('#fItem').onchange = e => { state.item = e.target.value; render(); };
+  $('#fQ').oninput = e => { state.q = e.target.value.trim(); render(); };
+  $('#fSort').onchange = e => { state.sort = e.target.value; render(); };
+  $('#fCold').onchange = e => { state.cold = e.target.checked; render(); };
+  $('#fStable').onchange = e => { state.stable = e.target.checked; render(); };
+  $('#btnReset').onclick = () => {
+    state.hero=''; state.item=''; state.q=''; state.tier=''; state.cold=false; state.stable=false; state.sort='rec';
+    $('#fHero').value=''; $('#fItem').value=''; $('#fQ').value=''; $('#fSort').value='rec'; $('#fCold').checked=false; $('#fStable').checked=false;
+    setTierBtn(''); render();
+  };
+
+  // 初始筛选参数（可分享）：?hero=霞&item=无尽之刃&tier=T1&q=国风&sort=rec&cold=1&stable=1
+  (function initFromQuery(){
+    const qp = new URLSearchParams(location.search);
+    if (qp.get('hero')) { state.hero = qp.get('hero'); $('#fHero').value = state.hero; }
+    if (qp.get('item')) { state.item = qp.get('item'); $('#fItem').value = state.item; }
+    if (qp.get('tier')) { state.tier = qp.get('tier'); setTierBtn(state.tier); }
+    if (qp.get('q')) { state.q = qp.get('q'); $('#fQ').value = state.q; }
+    if (qp.get('sort')) { state.sort = qp.get('sort'); $('#fSort').value = state.sort; }
+    if (qp.get('cold')) { state.cold = true; $('#fCold').checked = true; }
+    if (qp.get('stable')) { state.stable = true; $('#fStable').checked = true; }
+  })();
+  render();
+  // 深链：#comp=阵容名 直接打开详情
+  function openFromHash(){
+    const m = decodeURIComponent(location.hash || '').match(/^#comp=(.+)$/);
+    if (!m) return;
+    const c = COMPS.find(x => x.name === m[1]);
+    if (c) openModal(c);
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+})();
+</script>
+</body>
+</html>
