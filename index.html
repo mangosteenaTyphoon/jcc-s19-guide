@@ -111,6 +111,34 @@ td .star3{color:var(--gold);font-weight:700}
 .aug-list{display:flex;flex-wrap:wrap;gap:6px}
 .aug{font-size:12px;padding:2px 9px;border-radius:8px;background:rgba(139,92,246,.14);border:1px solid rgba(139,92,246,.35);color:#ddd6fe}
 .msrc{font-size:12px;color:var(--muted)}
+
+/* 棋盘站位 */
+.phase-tabs{display:inline-flex;gap:6px;margin-bottom:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:4px}
+.phase-tab{cursor:pointer;border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:700;padding:6px 14px;border-radius:9px}
+.phase-tab.on{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff}
+.board-wrap{background:radial-gradient(400px 200px at 50% 0%,rgba(139,92,246,.18),transparent 70%),rgba(255,255,255,.025);border:1px solid var(--line);border-radius:14px;padding:12px 10px 8px;overflow-x:auto;overflow-y:hidden}
+.board{display:flex;gap:8px;min-width:540px;justify-content:center}
+.rlabels{display:flex;flex-direction:column;justify-content:flex-start;font-size:10px;color:var(--muted);padding:0 2px 0 0;text-align:right;white-space:nowrap;line-height:1}
+.rlabels span{height:76px;display:flex;align-items:center;justify-content:flex-end}
+.rows{display:flex;flex-direction:column;gap:0}
+.brow{display:flex;gap:4px;height:76px}
+.brow.odd{margin-left:34px}
+.cell{width:64px;display:flex;flex-direction:column;align-items:center;position:relative}
+.hx{width:60px;height:64px;clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%);background:linear-gradient(180deg,#3a2f66,#241c44);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hx img{width:100%;height:100%;object-fit:cover;display:block}
+.hx.ph{background:repeating-linear-gradient(45deg,#241c44,#241c44 6px,#2c2352 6px,#2c2352 12px);font-size:11px;color:var(--muted)}
+.cell.empty .hx{background:rgba(255,255,255,.035);clip-path:polygon(50% 0,95% 25%,95% 75%,50% 100%,5% 75%,5% 25%)}
+.cell .nm{font-size:10px;line-height:1.3;color:#d7d2ea;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.cell.carry .hx{outline:0;box-shadow:inset 0 0 0 3px #fbbf24}
+.cell.carry .nm{color:#fde68a;font-weight:700}
+.cell.mt .hx{box-shadow:inset 0 0 0 3px #22d3ee}
+.cell.mt .nm{color:#a5f3fc;font-weight:700}
+.cell .bdg{position:absolute;top:-4px;right:-2px;z-index:2;font-size:9px;font-weight:800;padding:1px 4px;border-radius:5px;line-height:1.2}
+.cell.carry .bdg{background:#fbbf24;color:#3b2a00}
+.cell.mt .bdg{background:#22d3ee;color:#062b33}
+.board-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.6}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
 footer{margin:44px 0 30px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
 @media (max-width:720px){
   .phases{grid-template-columns:1fr}
@@ -298,6 +326,77 @@ const PHASES = {"九五·娑娜&史密奇": {"early": "用低费经纪人 / 爵�
     });
   }
 
+
+  const HERO_IMG = {"亚索": "assets/hero/s19_head_yasuo.png", "伊芙琳": "assets/hero/s19_head_evelynn.png", "伊莉丝": "assets/hero/s19_head_elise.png", "佛耶戈": "assets/hero/s19_head_viego.png", "俄洛伊": "assets/hero/s19_head_illaoi.png", "内瑟斯": "assets/hero/s19_head_nasus.png", "凯南": "assets/hero/s19_head_kennen.png", "凯尔": "assets/hero/s19_head_kayle.png", "凯隐": "assets/hero/s19_head_kayn.png", "加里奥": "assets/hero/s19_head_galio.png", "努努和威朗普": "assets/hero/s19_head_nunu.png", "卡尔萨斯": "assets/hero/s19_head_karthus.png", "卢锡安": "assets/hero/s19_head_lucian.png", "厄斐琉斯": "assets/hero/s19_head_aphelios.png", "厄运小姐": "assets/hero/s19_head_missfortune.png", "古拉加斯": "assets/hero/s19_head_gragas.png", "可酷伯": "assets/hero/s19_head_kobuko.png", "史密奇": "assets/hero/s19_head_smeech.png", "吉格斯": "assets/hero/s19_head_ziggs.png", "塔里克": "assets/hero/s19_head_taric.png", "奇亚娜": "assets/hero/s19_head_qiyana.png", "奈德丽": "assets/hero/s19_head_nidalee.png", "奎桑提": "assets/hero/s19_head_ksante.png", "奥拉夫": "assets/hero/s19_head_olaf.png", "妮蔻": "assets/hero/s19_head_neeko.png", "娑娜": "assets/hero/s19_head_sona_heartsteel.png", "孙悟空": "assets/hero/s19_head_wukong.png", "安妮": "assets/hero/s19_head_annie.png", "崔丝塔娜": "assets/hero/s19_head_tristana.png", "崔斯特": "assets/hero/s19_head_twistedfate.png", "巴德": "assets/hero/s19_head_bard.png", "布隆": "assets/hero/s19_head_braum.png", "希瓦娜": "assets/hero/s19_head_shyvana.png", "弗拉基米尔": "assets/hero/s19_head_vladimir.png", "德莱文": "assets/hero/s19_head_draven.png", "悠米": "assets/hero/s19_head_yuumi.png", "扎克": "assets/hero/s19_head_zac.png", "拉克丝": "assets/hero/s19_head_lux.png", "拉露恩": "assets/hero/s19_head_alune.png", "提伯斯": "assets/hero/s19_head_tibbers.png", "提莫": "assets/hero/s19_head_teemo.png", "斯维因": "assets/hero/s19_head_swain.png", "李青": "assets/hero/s19_head_leesin.png", "格温": "assets/hero/s19_head_gwen.png", "梅尔": "assets/hero/s19_head_mel.png", "永恩": "assets/hero/s19_head_yone.png", "泽丽": "assets/hero/s19_head_zeri.png", "洛": "assets/hero/s19_head_rakan.png", "洛克": "assets/hero/s19_head_locke.png", "烈娜塔·戈拉斯克": "assets/hero/s19_head_renata.png", "烬": "assets/hero/s19_head_jhin.png", "玛尔扎哈": "assets/hero/s19_head_malzahar.png", "瑟提": "assets/hero/s19_head_sett.png", "璐璐": "assets/hero/s19_head_lulu.png", "盖伦": "assets/hero/s19_head_garen.png", "约里克": "assets/hero/s19_head_yorick.png", "纳什男爵": "assets/hero/s19_head_baronnashor.png", "纳尔": "assets/hero/s19_head_gnar.png", "艾克": "assets/hero/s19_head_ekko.png", "艾希": "assets/hero/s19_head_ashe.png", "芮尔": "assets/hero/s19_head_rell.png", "芸阿娜": "assets/hero/s19_head_yunara.png", "莉莉娅": "assets/hero/s19_head_lillia.png", "莫德凯撒": "assets/hero/s19_head_mordekaiser.png", "萨勒芬妮": "assets/hero/s19_head_seraphine_change02.png", "蒙多医生": "assets/hero/s19_head_drmundo.png", "蔚": "assets/hero/s19_head_vi.png", "蕾欧娜": "assets/hero/s19_head_leona.png", "薇恩": "assets/hero/s19_head_vayne.png", "贾克斯": "assets/hero/s19_head_jax.png", "赛娜": "assets/hero/s19_head_senna.png", "辛德拉": "assets/hero/s19_head_syndra.png", "迦娜": "assets/hero/s19_head_janna.png", "金克丝": "assets/hero/s19_head_jinx.png", "锤石": "assets/hero/s19_head_thresh.png", "阿卡丽": "assets/hero/s19_head_akali_td.png", "阿木木": "assets/hero/s19_head_amumu.png", "阿狸": "assets/hero/s19_head_ahri.png", "阿萝拉": "assets/hero/s19_head_aurora.png", "雷克顿": "assets/hero/s19_head_renekton.png", "霞": "assets/hero/s19_head_xayah.png"};
+  const SHORT = {'努努和威朗普':'努努','烈娜塔·戈拉斯克':'烈娜塔','纳什男爵':'男爵'};
+  const ROLE = {};
+  '蕾欧娜,盖伦,希瓦娜,孙悟空,约里克,内瑟斯,俄洛伊,蒙多医生,努努和威朗普,扎克,奎桑提,加里奥,布隆,阿木木,锤石,贾克斯,雷克顿,古拉加斯,塔里克,瑟提,蔚,莫德凯撒,纳什男爵,提伯斯,安妮,凯南,莉莉娅,可酷伯,伊莉丝,洛,斯维因'.split(',').forEach(n=>ROLE[n]='tank');
+  '永恩,亚索,李青,格温,佛耶戈,凯隐,纳尔,奥拉夫'.split(',').forEach(n=>ROLE[n]='melee');
+  '奇亚娜,阿卡丽,伊芙琳'.split(',').forEach(n=>ROLE[n]='assassin');
+  const roleOf = u => u.role || ROLE[u.clean] || 'ranged';
+  const PREF = {
+    tank:   {rows:[0,1], cols:[3,2,4,1,5,0,6]},
+    melee:  {rows:[1,2], cols:[2,4,1,5,3,0,6]},
+    assassin:{rows:[0,1], cols:[1,5,0,6]},
+    ranged: {rows:[3,2], cols:[0,6,1,5,2,4,3]}
+  };
+  function bUnits(c, phase){
+    const all = c.units.slice();
+    if (phase === 'late') return all;
+    if (phase === 'mid'){
+      let us = all.filter(u => u.costNum <= 4);
+      if (us.length < 2) us = all.slice().sort((a,b)=>a.costNum-b.costNum).slice(0,2);
+      return us;
+    }
+    let us = all.filter(u => u.costNum <= 2);
+    if (us.length < 2) us = all.filter(u => u.costNum <= 3);
+    if (us.length < 2) return [
+      {clean:'打工前排', costNum:2, items:[], star3:false, role:'tank', ph:true},
+      {clean:'打工前排', costNum:2, items:[], star3:false, role:'tank', ph:true},
+      {clean:'打工后排', costNum:1, items:[], star3:false, role:'ranged', ph:true},
+      {clean:'打工后排', costNum:1, items:[], star3:false, role:'ranged', ph:true}
+    ];
+    return us;
+  }
+  function buildBoard(c, phase){
+    const units = bUnits(c, phase).map(u => Object.assign({}, u));
+    const grid = Array.from({length:4}, () => Array(7).fill(null));
+    const order = {tank:0, melee:1, assassin:2, ranged:3};
+    units.sort((a,b) => (order[roleOf(a)] - order[roleOf(b)]) || (b.costNum - a.costNum));
+    // 主C：带装最多的输出；主坦：第一个坦克
+    let carry = null, mt = null;
+    units.forEach(u => { if (!carry && roleOf(u)==='ranged' && u.items.length) carry = u; if (!mt && roleOf(u)==='tank') mt = u; });
+    if (!carry) carry = units.find(u => u.items && u.items.length) || null;
+    const place = (u) => {
+      const role = roleOf(u), p = PREF[role];
+      for (const r of p.rows){ for (const col of p.cols){ if (!grid[r][col]) { grid[r][col] = u; return; } } }
+      for (let r=0;r<4;r++) for (let col=0;col<7;col++) if (!grid[r][col]) { grid[r][col] = u; return; }
+    };
+    units.forEach(place);
+    const cellHtml = u => {
+      if (!u) return '<div class="cell empty"><div class="hx"></div><div class="nm"></div></div>';
+      const img = HERO_IMG[u.clean];
+      const cls = (u === carry ? ' carry' : '') + (u === mt ? ' mt' : '');
+      const badge = u === carry ? '<span class="bdg">C</span>' : (u === mt ? '<span class="bdg">坦</span>' : '');
+      const hx = u.ph || !img ? `<div class="hx ph">${u.ph ? u.clean : SHORT[u.clean]||u.clean}</div>` : `<div class="hx"><img src="${img}" alt="${u.clean}" loading="lazy"></div>`;
+      return `<div class="cell${cls}">${badge}${hx}<div class="nm">${SHORT[u.clean]||u.clean}${u.star3 ? ' ★3' : ''}</div></div>`;
+    };
+    let rowsHtml = '';
+    for (let r=0;r<4;r++){
+      rowsHtml += `<div class="brow${r%2 ? ' odd' : ''}">${grid[r].map(cellHtml).join('')}</div>`;
+    }
+    return `<div class="board"><div class="rlabels"><span>前排·接敌</span><span>二排</span><span>三排</span><span>后排·底角</span></div><div class="rows">${rowsHtml}</div></div>`;
+  }
+  function renderBoard(c, phase){
+    $('#boardWrap').innerHTML = buildBoard(c, phase);
+    const notes = {
+      early: '2-1 ~ 3 阶段：棋盘显示本套里的低费牌；本套没有低费牌时用通用打工占位。规则只有一条——2 前排顶住、2 后排输出，装备先给后排打工仔。',
+      mid: '4 阶段（7-8 级）：去掉 5 费后的过渡阵容，先保住 3-4 费核心与主坦；5 费到位前用同羁绊低费牌原地补位。',
+      late: '5 阶段后完全体：主坦顶前排中间吃第一波伤害，主 C 缩底角，副 C 贴主 C 旁边；每轮开打前看对手主 C 半场与刺客落点对位调整。'
+    };
+    $('#boardNote').textContent = notes[phase];
+  }
+
   function openModal(c){
     const ph = PHASES[c.name] || {early:'—', mid:'—', late:'—', tip:''};
     $('#mTitle').textContent = c.name;
@@ -332,6 +431,17 @@ const PHASES = {"九五·娑娜&史密奇": {"early": "用低费经纪人 / 爵�
         ${ph.tip ? `<div class="tip ${ph.tipOk ? 'ok' : ''}">${ph.tip}</div>` : ''}
       </div>
       <div class="sec">
+        <h4>站位示意 · 前期 / 中期 / 后期</h4>
+        <div class="phase-tabs" id="phaseTabs">
+          <button class="phase-tab" data-ph="early">前期</button>
+          <button class="phase-tab" data-ph="mid">中期</button>
+          <button class="phase-tab on" data-ph="late">后期（完全体）</button>
+        </div>
+        <div class="board-wrap" id="boardWrap"></div>
+        <div class="board-note" id="boardNote"></div>
+        <div class="legend"><span><i style="background:#fbbf24"></i>主C（缩底角）</span><span><i style="background:#22d3ee"></i>主坦（顶前排中间）</span><span>每轮看对手主C半场与刺客落点微调，不要全程不动</span></div>
+      </div>
+      <div class="sec">
         <h4>阵容成员与推荐出装</h4>
         <table><tr><th>弈子</th><th>费用</th><th>推荐装备</th></tr>${unitRows}</table>
       </div>
@@ -345,6 +455,15 @@ const PHASES = {"九五·娑娜&史密奇": {"early": "用低费经纪人 / 爵�
       </div>
       ${c.sample < 300 ? '<div class="tip">⚠ 这套只有 ' + c.sample + ' 场样本，数据波动大，只适合「胡了才玩」，不要当作可强行运营的阵容。</div>' : ''}
       <div class="sec"><div class="msrc">数据与出装来自 MaomiTFT 金铲铲资料库（19.2d 快照，第三方统计）。发育思路为参考打法，请结合来牌与对手灵活调整。</div></div>`;
+    const phParam = (location.search.match(/[?&]ph=(early|mid|late)/) || [])[1] || 'late';
+    renderBoard(c, phParam);
+    document.querySelectorAll('#phaseTabs .phase-tab').forEach(b => b.classList.toggle('on', b.dataset.ph === phParam));
+    document.querySelectorAll('#phaseTabs .phase-tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('#phaseTabs .phase-tab').forEach(b => b.classList.toggle('on', b === btn));
+        renderBoard(c, btn.dataset.ph);
+      };
+    });
     $('#overlay').classList.add('on');
     document.body.style.overflow = 'hidden';
   }
